@@ -23,7 +23,7 @@
 
     <link rel="stylesheet" href="/assets/motion.css">
     <link rel="stylesheet" href="/assets/growth.css?v=20260923-cv1">
-    <link rel="stylesheet" href="/growth/conversion.css?v=20261130-ready">
+    <link rel="stylesheet" href="/growth/conversion.css?v=20261130-confidence">
 </head>
 <body class="growth">
 
@@ -62,6 +62,16 @@
             <li><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> 50% to start</li>
             <li><i class="fas fa-rotate-left" aria-hidden="true"></i> Refill on eligible services</li>
         </ul>
+    </section>
+
+    <section class="g-wrap confidence-section" aria-labelledby="confidenceTitle">
+        <div class="confidence-card m-up">
+            <div>
+                <h2 id="confidenceTitle">Worried about paying someone online?</h2>
+                <p>That’s understandable. Take a look at our customer conversations, check the terms and ask us questions before you send money.</p>
+            </div>
+            <a href="/proof/followers/" class="confidence-link m-press">Check the evidence</a>
+        </div>
     </section>
 
     <section class="g-wrap g-sec" id="orderSec">
@@ -130,7 +140,7 @@
             <button type="button" class="fw-submit m-press" id="fwSubmit">
                 <span>Review order</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </button>
-            <p class="qo-note"><i class="fas fa-lock"></i> No password needed. Nothing is charged on this page.</p>
+            <p class="qo-note"><i class="fas fa-lock"></i> Review your package first. Confirm payment details before sending your deposit.</p>
         </div>
 
         <!-- desktop only: the order as it stands, always in view beside the form -->
@@ -217,6 +227,10 @@
     <section class="g-wrap g-sec">
         <div class="g-sec-head"><h2>Questions</h2></div>
         <div class="g-faq r-up">
+            <details>
+                <summary>How can I check 97 World before paying?</summary>
+                <div class="faq-a">Start with our <a href="/proof/followers/">customer conversations and profile screenshots</a>, then read the <a href="/terms-of-service/">order terms</a>. The evidence shows the stage of each order when it was captured. Message us to confirm your package, delivery expectations and payment recipient. Keep a copy of the agreement and your payment receipt.</div>
+            </details>
             <details>
                 <summary>Do you need my password?</summary>
                 <div class="faq-a">No. Everything is delivered to a public username or link. We will never ask for your login.</div>
@@ -349,14 +363,20 @@
                  width="960" height="640" alt="" loading="lazy">
             <div class="checkout-message m-pop-in">
                 <i class="fas fa-list-check" aria-hidden="true"></i>
-                <div><h3>Check where your boost will go</h3>
-                    <p>Review your selection above. The deposit is due first and the balance is due after completion.</p></div>
+                <div><h3>Feel comfortable before you pay.</h3>
+                    <p>It’s fair to be cautious about online sellers. Check your package and total above. The deposit is 50%, with the balance due after completion.</p></div>
+            </div>
+            <div class="checkout-checks">
+                <p><b>Confirm your profile.</b> Check the username or link so delivery goes to the right page.</p>
+                <p><b>Confirm the payment recipient.</b> Ask us on WhatsApp if any payment detail is unclear.</p>
+                <p><b>Keep your receipt.</b> Save the transaction reference and agreed order details.</p>
             </div>
             <details class="checkout-evidence">
                 <summary class="m-press">What happens after I pay?</summary>
                 <p id="revNextHint"></p>
-                <a href="/proof/" target="_blank" rel="noopener">See a real order in progress (opens in a new tab)</a>
+                <a href="/proof/" target="_blank" rel="noopener">View a customer conversation (opens in a new tab)</a>
             </details>
+            <a class="checkout-question m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27m%20interested%20but%20want%20to%20check%20the%20process%20before%20paying." target="_blank" rel="noopener">Ask us a question before paying</a>
             <button type="button" class="g-btn g-btn--wide m-press" id="revContinue">Continue to order details</button>
         </div>
 
@@ -414,9 +434,9 @@
 </div>
 
 <script src="/assets/motion.js?v=20261111-final" defer></script>
-<script src="/assets/pricing.js?v=20261130-ready"></script>
+<script src="/assets/pricing.js?v=20261130-confidence"></script>
 <script src="/assets/order.js"></script>
-<script src="/assets/panel.js?v=20261130-ready" defer></script>
-<script src="/growth/app.js?v=20261130-ready" defer></script>
+<script src="/assets/panel.js?v=20261130-confidence" defer></script>
+<script src="/growth/app.js?v=20261130-confidence" defer></script>
 </body>
 </html>

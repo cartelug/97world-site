@@ -157,3 +157,22 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .fw-tile.is-on { background: var(--g-acc-soft); border-color: var(--g-acc); box-shadow: inset 0 0 0 1px var(--g-acc); }
 .fw-tile.is-on::after { display: none; }
 .fw-tile.is-on img { filter: none; }
+
+/* Original type families, with reassurance close to the order decision. */
+body.growth { font-family: 'Satoshi', system-ui, sans-serif; }
+.growth h1, .growth h2, .growth h3, .growth .sum-total b {
+    font-family: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+}
+.confidence-section { padding-top: 24px; }
+.confidence-card { display: flex; align-items: center; gap: 24px; padding: 22px; border: 1px solid var(--g-line-2); border-radius: 18px; background: var(--g-surface); }
+.confidence-card h2 { font-size: 1.3rem; line-height: 1.2; letter-spacing: -.02em; }
+.confidence-card p { margin-top: 8px; max-width: 650px; font-size: 1rem; line-height: 1.6; color: var(--g-muted); }
+.confidence-link { flex: none; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; padding-block: 10px; }
+.checkout-checks { display: grid; gap: 12px; margin-block: 18px; }
+.checkout-checks p { font-size: .94rem; line-height: 1.55; color: var(--g-muted); }
+.checkout-checks b { color: var(--g-ink); }
+.checkout-question { display: block; text-align: center; margin: 12px 0; padding: 12px; border: 1px solid var(--g-line-2); border-radius: 12px; font-weight: 700; }
+.faq-a a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 670px) {
+    .confidence-card { flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px; }
+}
