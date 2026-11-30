@@ -6,8 +6,14 @@
     <meta name="theme-color" content="#F6F7F5">
 
     <title>Social Media Growth Packages | 97 Growth</title>
-    <meta name="description" content="Followers, likes, views and plays across Instagram, TikTok, YouTube, Facebook, X, Telegram, Spotify and more. Pick a service, see the exact charge, order in under a minute.">
+    <meta name="description" content="Followers, likes, views and plays across Instagram, TikTok, YouTube, Facebook, X, Telegram, Spotify and more. Pick a service, see the exact charge, review your order and confirm payment details.">
 
+    <link rel="canonical" href="https://the97.world/growth/">
+    <meta property="og:title" content="Grow your page | 97 World">
+    <meta property="og:description" content="Choose your platform, compare packages and see your total before you pay.">
+    <meta property="og:url" content="https://the97.world/growth/">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://the97.world/IMAGES/growth-campaign/brandscape-v1.webp">
     <link rel="icon" href="/IMAGES/logo.png" type="image/png">
 
     <link rel="preconnect" href="https://api.fontshare.com">
@@ -17,7 +23,7 @@
 
     <link rel="stylesheet" href="/assets/motion.css">
     <link rel="stylesheet" href="/assets/growth.css?v=20260923-cv1">
-    <link rel="stylesheet" href="/growth/conversion.css?v=20261120-guided">
+    <link rel="stylesheet" href="/growth/conversion.css?v=20261130-ready">
 </head>
 <body class="growth">
 
@@ -32,22 +38,27 @@
             <button type="button" class="g-track-btn growth-currency m-press" id="quickRegion" aria-label="Change currency">UGX</button>
             <a href="/track/" class="g-track-btn">Orders</a>
             <button type="button" class="g-menu-btn" id="menuBtn" aria-label="Menu">
-                <i class="fas fa-bars"></i>
+                <span aria-hidden="true">☰</span>
             </button>
         </div>
     </div>
 </header>
 
 <main>
+    <noscript><p class="g-wrap">Enable JavaScript to compare packages, or <a href="https://wa.me/256762193386">order on WhatsApp</a>.</p></noscript>
 
     <!-- ================================================ NEW ORDER === -->
     <section class="g-wrap g-open">
         <div class="growth-platform-label" id="platformLabel" hidden></div>
         <h1 class="m-up"><span id="growthHeadline">Grow your page.</span><br><em id="growthSubhead">See the price before you pay.</em></h1>
-        <p class="m-up" style="--i:1">Followers, views and engagement for your next move. Choose a package, see your deposit, and track your order online.</p>
+        <p class="m-up" style="--i:1">Followers, likes and views for your next move. Pick your platform, choose an amount and see exactly what it costs.</p>
+        <div class="growth-hero-actions">
+            <a href="#orderSec" class="growth-primary m-press">Find my package</a>
+            <a href="#proofSec" class="growth-secondary m-press">See customer screenshots</a>
+        </div>
         <ul class="g-props" data-stagger aria-label="How ordering works">
             <li><i class="fas fa-lock" aria-hidden="true"></i> No password</li>
-            <li><i class="fas fa-bolt" aria-hidden="true"></i> <span id="startProp">Most starts in 1–6 hours</span></li>
+            <li><i class="fas fa-bolt" aria-hidden="true"></i> <span id="startProp">Most start in 1–6 hours</span></li>
             <li><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> 50% to start</li>
             <li><i class="fas fa-rotate-left" aria-hidden="true"></i> Refill on eligible services</li>
         </ul>
@@ -56,7 +67,7 @@
     <section class="g-wrap g-sec" id="orderSec">
         <div class="fw-layout">
         <div class="fw-card">
-            <div class="growth-picks-head"><b>Start with a quick pick</b><a href="/growth/duo/">Compare bundles <span aria-hidden="true">↗</span></a></div>
+            <div class="growth-picks-head"><b>Choose a starting package</b><a href="/growth/duo/">Two-platform deals</a></div>
             <div class="growth-picks" id="growthPicks" aria-label="Quick picks" data-stagger></div>
             <p class="growth-custom">Or build your own order below</p>
 
@@ -66,7 +77,7 @@
 
             <div class="fw-search">
                 <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                <input type="search" id="fwSearch" placeholder="Search" autocomplete="off"
+                <input type="search" id="fwSearch" placeholder="Search followers, views or a platform" autocomplete="off"
                        spellcheck="false" aria-label="Search services">
             </div>
             <div class="fw-results" id="fwResults" role="region" aria-live="polite" hidden></div>
@@ -103,7 +114,7 @@
             </div>
 
             <div class="fw-field">
-                <label for="fwTime">How long does it take?
+                <label for="fwTime">When does it start?
                     <i class="fas fa-circle-exclamation"
                        title="We start most orders within this window, then deliver gradually rather than all at once."></i>
                 </label>
@@ -152,9 +163,9 @@
     <!-- =================================================== COMBOS === -->
     <section class="g-wrap g-sec" id="combosSec">
         <div class="g-sec-head">
-            <span class="combo-kicker"><i class="fas fa-layer-group"></i> 3 real bundles</span>
-            <h2>Combos</h2>
-            <p>Set packages across platforms, priced against buying the parts separately — never a made-up discount.</p>
+
+            <h2>Grow two pages together.</h2>
+            <p>10,000 followers on each platform. Choose your pair and review your deposit.</p>
         </div>
         <div class="combo-grid" id="comboGrid" data-stagger></div>
     </section>
@@ -172,27 +183,12 @@
     <!-- ==================================================== PROOF === -->
     <section class="g-wrap g-sec" id="proofSec">
         <div class="g-sec-head">
-            <span class="combo-kicker"><i class="fas fa-camera-retro"></i> Real orders only</span>
+
             <h2>Inside a real order</h2>
             <p>See a redacted customer conversation from an order still in progress.</p>
         </div>
         <div class="proof-scroll" id="proofGrid" data-stagger></div>
-        <div class="creator-snapshots m-up">
-            <h3>Creator profile snapshots</h3>
-            <p>Follower totals as shown on 20 November 2026.</p>
-            <div class="creator-snapshot-grid" data-stagger>
-                <figure class="creator-snapshot m-up">
-                    <figcaption>Facebook</figcaption>
-                    <img src="/IMAGES/proof/creator-facebook.png" width="115" height="29"
-                         alt="46K followers" loading="lazy">
-                </figure>
-                <figure class="creator-snapshot m-up">
-                    <figcaption>Instagram</figcaption>
-                    <img src="/IMAGES/proof/creator-instagram.png" width="85" height="53"
-                         alt="26.7K followers" loading="lazy">
-                </figure>
-            </div>
-        </div>
+
     </section>
 
     <!-- =========================================== HOW IT WORKS === -->
@@ -227,7 +223,7 @@
             </details>
             <details>
                 <summary>Why are quantities fixed amounts?</summary>
-                <div class="faq-a">Our price list is set in tiers — 500, 1,000, 2,500 and so on — and each tier has its own agreed price. We list the amounts we actually sell rather than guessing a rate for numbers in between. Need something outside the list? Message us and we'll quote it.</div>
+                <div class="faq-a">Our price list is set in tiers — 500, 1,000, 2,500 and so on — and each tier has its own agreed price. Choose one of the listed packages to see its exact price. Need something outside the list? Message us and we'll quote it.</div>
             </details>
             <details>
                 <summary>When does delivery start?</summary>
@@ -404,6 +400,7 @@
         </div>
 
         <div class="sheet-foot" id="revActions" hidden>
+            <a id="checkoutHelp" class="checkout-help m-press" href="https://wa.me/256762193386" hidden>Confirm this order on WhatsApp</a>
             <p class="acct-err" id="revErr" role="alert" hidden></p>
             <button type="button" class="rev-send m-press" id="revSend">
                 <i class="fas fa-mobile-screen-button" id="revSendIcon" aria-hidden="true"></i>
@@ -417,9 +414,9 @@
 </div>
 
 <script src="/assets/motion.js?v=20261111-final" defer></script>
-<script src="/assets/pricing.js?v=20261130-duo"></script>
+<script src="/assets/pricing.js?v=20261130-ready"></script>
 <script src="/assets/order.js"></script>
-<script src="/assets/panel.js?v=20261120-guided" defer></script>
-<script src="/growth/app.js?v=20261130-duo" defer></script>
+<script src="/assets/panel.js?v=20261130-ready" defer></script>
+<script src="/growth/app.js?v=20261130-ready" defer></script>
 </body>
 </html>

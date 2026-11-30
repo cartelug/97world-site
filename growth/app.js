@@ -51,8 +51,8 @@
         li_postlikes: 1, sp_plays: 1, am_plays: 1, am_likes: 1, sc_plays: 1, sc_likes: 1
     };
 
-    var TILES = ['snapchat', 'instagram', 'tiktok', 'facebook', 'youtube', 'spotify', 'telegram', 'x', 'whatsapp', 'linkedin'];
-    var TILES_MORE = ['audiomack', 'soundcloud', 'webtraffic'];
+    var TILES = ['snapchat', 'instagram', 'tiktok', 'facebook', 'youtube', 'spotify'];
+    var TILES_MORE = ['telegram', 'x', 'whatsapp', 'linkedin', 'audiomack', 'soundcloud', 'webtraffic'];
 
     var $ = function (id) { return document.getElementById(id); };
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -111,17 +111,17 @@
     function renderTiles() {
         var shown = tilesOpen ? TILES.concat(TILES_MORE) : TILES;
         var html = '<button type="button" class="fw-tile' + (filter === null ? ' is-on' : '') +
-            '" data-tile="all" aria-label="All platforms"><i class="fas fa-bars"></i></button>';
+            '" data-tile="all" aria-label="All platforms"><span aria-hidden="true">≡</span><small>All</small></button>';
 
         html += shown.map(function (key) {
             return '<button type="button" class="fw-tile' + (filter === key ? ' is-on' : '') +
                 '" data-tile="' + key + '" aria-label="' + meta(key).name + '" aria-pressed="' +
-                (filter === key) + '">' + mark(key) + '</button>';
+                (filter === key) + '">' + mark(key) + '<small>' + meta(key).name + '</small></button>';
         }).join('');
 
         if (!tilesOpen) {
             html += '<button type="button" class="fw-tile" data-tile="more" aria-label="More platforms">' +
-                '<i class="fas fa-plus"></i></button>';
+                '<span aria-hidden="true">+</span><small>More</small></button>';
         }
         $('fwPlats').innerHTML = html;
     }
@@ -231,6 +231,7 @@
             $('fwSnap').hidden = true;
         }
         renderChips();
+        renderQuickPicks();
         paint();
     }
 
@@ -587,6 +588,7 @@
         $('revChatNote').hidden = online;
         $('revGuide').querySelector('details').open = false;
         $('revErr').hidden = true;
+        if ($('checkoutHelp')) $('checkoutHelp').hidden = true;
         send.ready(online ? 'Create order and continue to payment' : 'Confirm on WhatsApp');
         payment.render(online ? [] : P.Region.data(pending.region).payments, true);
         showReviewDetails(false);
@@ -773,7 +775,12 @@
             window.location.replace('/pay/?ref=' + encodeURIComponent(result.ref));
         }).catch(function () {
             checkoutReady = false;
-            error.textContent = 'Couldn’t get an order number. Please try again before sending money.';
+            error.textContent = 'We couldn’t confirm your order number. Retry or ask us to check it on WhatsApp before paying.';
+            if ($('checkoutHelp')) {
+                $('checkoutHelp').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(
+                    buildMessage(order.name, order.phone) + '\nPlease check whether my web order was received before I pay.');
+                $('checkoutHelp').hidden = false;
+            }
             error.hidden = false;
         }).finally(function () {
             creatingOrder = false;
@@ -867,7 +874,7 @@
         label.innerHTML = key ? mark(key) + '<span>' + meta(key).name + ' packages</span>' : '';
         roll($('growthHeadline'), key ? 'Grow your ' + (key === 'webtraffic' ? 'website.' : meta(key).name + '.') : 'Grow your page.');
         roll($('growthSubhead'), key === 'snapchat' ? 'Your next milestone starts here.' : 'See the price before you pay.');
-        $('startProp').textContent = key === 'snapchat' ? 'Timing confirmed on WhatsApp' : 'Most starts in 1–6 hours';
+        $('startProp').textContent = key === 'snapchat' ? 'Timing confirmed on WhatsApp' : 'Most start in 1–6 hours';
         $('fwLink').setAttribute('aria-label', key ? 'Your ' + meta(key).name + ' username or link' : 'Your link');
     }
 
@@ -880,11 +887,19 @@
     function renderQuickPicks() {
         var cur = P.Region.data(region).currency;
         $('quickRegion').textContent = cur;
-        $('growthPicks').innerHTML = QUICK_PICKS.map(function (item) {
+        var selected = P.SERVICES_BY_ID[svcCombo.value()];
+        var picks = QUICK_PICKS || [];
+        if (brandActive && selected) {
+            picks = P.qtysFor(selected.id).slice(0, 3).map(function (qty) {
+                return { id: selected.id, qty: qty };
+            });
+        }
+        $('growthPicks').hidden = !picks.length;
+        $('growthPicks').innerHTML = picks.map(function (item) {
             var service = P.SERVICES_BY_ID[item.id];
             var price = P.money(P.localPrice(P.tierUsd(item.id, item.qty), cur), cur);
             return '<button type="button" class="growth-pick m-press" data-quick="' + item.id + '" data-amount="' + item.qty + '">' + mark(service.platform) +
-                '<b>' + item.qty.toLocaleString() + ' ' + service.unit + '</b><small>' + meta(service.platform).name + '</small><strong>' + price + ' <span aria-hidden="true">↗</span></strong></button>';
+                '<b>' + item.qty.toLocaleString() + ' ' + service.unit + '</b><small>' + meta(service.platform).name + '</small><strong>' + price + '</strong></button>';
         }).join('');
     }
     $('quickRegion').addEventListener('click', function () { openSheet('regionSheet'); });
