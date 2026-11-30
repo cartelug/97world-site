@@ -35,7 +35,7 @@
     var PROFILE_KEY = 'k97_checkout_profile';
     var checkoutReady = false;
 
-    fetch(WORKER_API + '/order/health', { cache: 'no-store' })
+    var checkoutHealth = fetch(WORKER_API + '/order/health', { cache: 'no-store' })
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (data) { checkoutReady = !!(data && data.checkout === true && data.paymentPage === true); })
         .catch(function () { /* The coordinated checkout remains available. */ });
@@ -57,7 +57,11 @@
     var $ = function (id) { return document.getElementById(id); };
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    var region = P.Region.get() || 'UG';
+    var query = new URLSearchParams(window.location.search);
+    var linkedBundle = P.BUNDLES.find(function (bundle) { return bundle.id === query.get('bundle'); });
+    var linkedRegion = query.get('region');
+    var region = linkedBundle && Object.prototype.hasOwnProperty.call(P.REGIONS, linkedRegion)
+        ? linkedRegion : P.Region.get() || 'UG';
     var filter = null;        // selected platform tile, null = All
     var tilesOpen = false;
     var brandActive = false;
@@ -541,7 +545,7 @@
 
         if (pending.kind === 'bundle') {
             var b = pending.bundle;
-            var platforms = BUNDLE_PLATFORMS[b.id] || [];
+            var platforms = b.platforms || [];
             $('revList').innerHTML = platforms.map(function (key, i) {
                 var f = b.feats[i];
                 return '<div class="rev-row"><span class="rev-mark">' + mark(key) + '</span>' +
@@ -550,6 +554,8 @@
             }).join('');
             $('revAccountField').hidden = false;
             $('revAccount').value = pending.account || '';
+            var helpMessage = 'Hi 97 World, I want the ' + b.name + ' follower bundle. I use different handles on the two platforms. Please confirm my profiles before payment.';
+            $('bundleHandleHelp').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(helpMessage);
         } else {
             var r = pending.r, row = pending.quote.lines[0];
             $('revList').innerHTML =
@@ -691,6 +697,8 @@
             localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: name, phone: phoneRaw }));
         } catch (e) { /* private mode */ }
 
+        var fromOffer = isBundle && linkedBundle && linkedBundle.id === b.id;
+        var source = fromOffer ? 'Two-platform offer' : isBundle ? 'Combo panel' : 'Order panel';
         var order = {
             serviceId: isBundle ? null : pending.r.serviceId,
             bundleId: isBundle ? b.id : null,
@@ -699,7 +707,7 @@
             name: name,
             phone: phone.clean,
             region: pending.region,
-            referrer: isBundle ? 'Combo panel' : 'Order panel',
+            referrer: source,
             payment: payment.value(),
             amount: pending.total,
             currency: pending.currency,
@@ -708,7 +716,7 @@
         };
 
         if (reviewOnline) {
-            order.referrer = 'Growth web checkout';
+            if (!fromOffer) order.referrer = 'Growth web checkout';
             order.checkoutFlow = 'payment-page';
             createWebOrder(order);
             return;
@@ -733,7 +741,7 @@
                         : meta(pending.r.platform).name + ' ' + pending.r.qty + ' ' +
                             (row.service ? row.service.short : '') + ' [' + pending.account + ']',
                     Price: String(pending.total),
-                    Referrer: isBundle ? 'Combo panel' : 'Order panel'
+                    Referrer: source
                 },
                 worker: {
                     apiBase: WORKER_API,
@@ -794,18 +802,6 @@
 
     }
 
-    /* ------------------------------------------------------------ combos ---
-     * Which real platforms each bundle touches, for the small mark row at
-     * the top of the card. Bundles that reuse a generic feat icon (like
-     * fa-user-plus for "5,000 followers") don't carry a brand icon in their
-     * own feats, so this is the one place that mapping lives.
-     */
-    var BUNDLE_PLATFORMS = {
-        'fb-ig': ['facebook', 'instagram'],
-        'fb-tt': ['facebook', 'tiktok'],
-        'ig-tt': ['instagram', 'tiktok']
-    };
-
     function renderCombos() {
         var grid = $('comboGrid');
         if (!grid) return;
@@ -825,7 +821,7 @@
             // never a separate, invented percentage
             var pct = b.wasUsd ? Math.round((1 - b.usd / b.wasUsd) * 100) : 0;
 
-            var marks = (BUNDLE_PLATFORMS[b.id] || []).map(function (key) {
+            var marks = (b.platforms || []).map(function (key) {
                 return '<span class="combo-mark">' + mark(key) + '</span>';
             }).join('');
 
@@ -1011,8 +1007,17 @@
     renderCombos();
     renderProof();
     renderQuickPicks();
-    var requestedPlatform = new URLSearchParams(window.location.search).get('platform');
-    if (requestedPlatform && P.PLATFORMS[requestedPlatform]) {
+    var requestedPlatform = query.get('platform');
+    if (linkedBundle) {
+        // Give a healthy web checkout a chance to answer before selecting the
+        // route. A slow or offline Worker still leaves the existing chat flow.
+        var healthDeadline = new Promise(function (resolve) { window.setTimeout(resolve, 700); });
+        Promise.race([checkoutHealth, healthDeadline]).then(function () {
+            if (pending || document.querySelector('.sheet.is-open')) return;
+            openCombo(linkedBundle.id);
+            $('revContinue').focus({ preventScroll: true });
+        });
+    } else if (requestedPlatform && Object.prototype.hasOwnProperty.call(P.PLATFORMS, requestedPlatform)) {
         var firstService = P.PLATFORMS[requestedPlatform].services[0];
         pick(firstService);
     }

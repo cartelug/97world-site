@@ -626,7 +626,7 @@
 
     var bundlePlans = [
         {
-            id: 'fb-ig', name: 'Facebook + Instagram', short: 'FB + IG',
+            id: 'fb-ig', platforms: ['facebook', 'instagram'], name: 'Facebook + Instagram', short: 'FB + IG',
             usd: 180, wasUsd: 240, tag: 'Save $60', hero: true, label: 'Facebook + Instagram (10,000 followers on each)',
             feats: [
                 { icon: 'fab fa-facebook-f', text: '10,000 Facebook followers', gold: true },
@@ -634,7 +634,7 @@
             ]
         },
         {
-            id: 'fb-tt', name: 'Facebook + TikTok', short: 'FB + TT',
+            id: 'fb-tt', platforms: ['facebook', 'tiktok'], name: 'Facebook + TikTok', short: 'FB + TT',
             usd: 180, wasUsd: 240, tag: 'Save $60', hero: true, label: 'Facebook + TikTok (10,000 followers on each)',
             feats: [
                 { icon: 'fab fa-facebook-f', text: '10,000 Facebook followers', gold: true },
@@ -642,7 +642,7 @@
             ]
         },
         {
-            id: 'ig-tt', name: 'Instagram + TikTok', short: 'IG + TT',
+            id: 'ig-tt', platforms: ['instagram', 'tiktok'], name: 'Instagram + TikTok', short: 'IG + TT',
             usd: 180, wasUsd: 240, tag: 'Save $60', hero: true, label: 'Instagram + TikTok (10,000 followers on each)',
             feats: [
                 { icon: 'fab fa-instagram', text: '10,000 Instagram followers', gold: true },
