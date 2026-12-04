@@ -4,7 +4,8 @@
   "added = the date the screenshot went on the site (YYYY-MM-DD). The page sorts newest first by this date, and by list order within a day (higher in the list = newer).",
   "service must be one of the ids in 'services'. A service with no shots gets no card and no filter: it is named in the 'no screenshots yet' line instead, never padded with stand-ins.",
   "stage: process (a sales chat or payment, no result shown), progress (delivery running), complete (ONLY if the screenshot itself shows it finished or delivered), message (a client writing to us).",
-  "order groups shots from the same order so the viewer can say so. note is shown under the screenshot in the viewer."
+  "order groups shots from the same order so the viewer can say so. note is shown under the screenshot in the viewer.",
+  "social: our own public pages for the 'Find us online' section. Only list a page after opening it; put the figures you read off it in stats and the date in checked."
  ],
  "services": [
   {
@@ -60,6 +61,15 @@
    "href": "https://www.facebook.com/share/1C9cjQCknW/?mibextid=wwXIfr",
    "cta": "Ask them yourself",
    "icon": "i-chat"
+  },
+  {
+   "id": "social",
+   "label": "Our public pages",
+   "short": "Our pages",
+   "blurb": "Our own pages, exactly as anyone can see them.",
+   "href": "https://www.instagram.com/97dxd/",
+   "cta": "Open @97dxd",
+   "icon": "i-ig"
   }
  ],
  "shots": [
@@ -258,6 +268,26 @@
    "body": "Package and price set out before anything is paid.",
    "alt": "WhatsApp chat: 97 World sets out a followers offer and asks which platform the client wants.",
    "note": "The prices in this chat were an earlier offer. Today's prices are on the Grow page."
+  }
+ ],
+ "social": [
+  {
+   "name": "97 DESIGN × DIGITAL",
+   "handle": "@97dxd on Instagram",
+   "href": "https://www.instagram.com/97dxd/",
+   "icon": "i-ig",
+   "blurb": "Websites, brand design, digital services and online support, posted as we make them.",
+   "stats": [
+    [
+     "followers",
+     "1,250+"
+    ],
+    [
+     "posts",
+     "7"
+    ]
+   ],
+   "checked": "2026-12-04"
   }
  ]
 }

@@ -30,6 +30,7 @@ STAGES = {
     'progress': ('Delivery in progress', 'st--progress'),
     'complete': ('Delivered', 'st--done'),
     'message':  ('In their own words', 'st--msg'),
+    'public':   ('Our public page', 'st--process'),
 }
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -62,7 +63,7 @@ def nice_date(iso):
 
 N = len(shots)
 live = [sv for sv in M['services'] if any(s['service'] == sv['id'] for s in shots)]
-empty = [sv for sv in M['services'] if sv not in live and sv['id'] != 'messages']
+empty = [sv for sv in M['services'] if sv not in live and sv['id'] not in ('messages', 'social')]
 latest_date = nice_date(shots[0]['added']) if shots else ''
 assert N, 'no screenshots listed'
 
@@ -375,6 +376,20 @@ h2{font-size:clamp(26px,5.6vw,40px);line-height:1.08;letter-spacing:-.02em;margi
 .q-foot b{display:block;color:#e4e4ea;font-size:13.5px}
 .q-thumb{flex:none;width:38px;aspect-ratio:var(--ar);max-height:60px;border-radius:8px;overflow:hidden;background:#141418 center/cover no-repeat;box-shadow:0 0 0 1px var(--line)}
 .q-thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.soc-grid{display:grid;gap:12px;margin-top:22px}
+@media (min-width:700px){.soc-grid{grid-template-columns:repeat(2,1fr)}}
+.soc{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:20px;text-decoration:none;background:linear-gradient(180deg,var(--surface-2),var(--surface));box-shadow:inset 0 0 0 1px var(--line)}
+@media (hover:hover){.soc:hover{box-shadow:inset 0 0 0 1px rgba(0,255,178,.35)}}
+.soc-top{display:flex;align-items:center;gap:12px}
+.soc-top b{display:block;font-size:17px}
+.soc-top span span{display:block;color:var(--muted);font-size:13.5px}
+.soc-top .go{margin-left:auto;width:18px;height:18px;color:var(--muted)}
+.soc-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(0,255,178,.1);color:var(--accent);font-size:22px;flex:none}
+.soc-blurb{color:#c4c4cb;font-size:14.5px}
+.soc-stats{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}
+.soc-stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.soc-stats span{display:block;color:var(--muted);font-size:12.5px}
+.soc-chk{color:var(--muted);font-size:12px}
 .inc{display:grid;gap:10px;margin-top:20px}
 @media (min-width:700px){.inc{grid-template-columns:repeat(3,1fr)}}
 .inc div{padding:18px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
@@ -470,6 +485,7 @@ SPRITE = """<svg width="0" height="0" style="position:absolute" aria-hidden="tru
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2ZM9 6a3 3 0 0 1 6 0v2H9V6Zm9 14H6V10h12v10Zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></symbol>
   <symbol id="i-refill" viewBox="0 0 24 24"><path d="M12 6v3l4-4-4-4v3a8 8 0 0 0-6.76 12.26L6.7 14.8A6 6 0 0 1 12 6Zm6.76 1.74L17.3 9.2A6 6 0 0 1 12 18v-3l-4 4 4 4v-3a8 8 0 0 0 6.76-12.26Z"/></symbol>
   <symbol id="i-half" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 0 1 0 16V4Z"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14A28 28 0 0 0 14.64 2C11.93 2 10 3.66 10 6.7v2.8H7v4h3V22h4v-8.5Z"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6Zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></symbol>
 </svg>"""
 
@@ -679,6 +695,19 @@ JS = r"""
 })();
 """
 
+# Find us online: our own public pages, each with what we read off it and when.
+def social_card(sp):
+    stat = ''.join(f'<li><b>{e(v)}</b><span>{e(k)}</span></li>' for k, v in sp.get('stats', []))
+    stat = f'<ul class="soc-stats">{stat}</ul>' if stat else ''
+    checked = f'<span class="soc-chk">Checked {nice_date(sp["checked"])}</span>' if sp.get('checked') else ''
+    return f'''<a class="soc m-lift" href="{e(sp['href'])}" target="_blank" rel="noopener">
+          <span class="soc-top"><span class="soc-ic"><svg class="ic"><use href="#{sp['icon']}"/></svg></span>
+            <span><b>{e(sp['name'])}</b><span>{e(sp['handle'])}</span></span><svg class="ic go"><use href="#i-right"/></svg></span>
+          <span class="soc-blurb">{e(sp['blurb'])}</span>
+          {stat}{checked}
+        </a>'''
+social_html = '\n        '.join(social_card(sp) for sp in M.get('social', []))
+
 # -------------------------------------------------------------- page ---
 quotes_sec = '' if not msgs else f'''<section class="sec" id="say" aria-labelledby="say-title">
     <div class="wrap">
@@ -838,6 +867,19 @@ page = f'''<!DOCTYPE html>
     </div>
   </section>
 
+  <section class="sec" id="online" aria-labelledby="online-title">
+    <div class="wrap">
+      <div class="m-up">
+        <span class="kicker">Find us online</span>
+        <h2 id="online-title">Our pages are <em>public</em></h2>
+        <p class="sub">Where we post our work as it happens. Check how long we've been posting, and read the comments: those are the part we don't control.</p>
+      </div>
+      <div class="soc-grid" data-stagger>
+        {social_html}
+      </div>
+    </div>
+  </section>
+
   <section class="sec" aria-labelledby="ask-title">
     <div class="wrap">
       <div class="m-up">
@@ -847,7 +889,6 @@ page = f'''<!DOCTYPE html>
       </div>
       <div class="more" data-stagger>
         <a class="m-lift" href="{VIP}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-users"/></svg><span><b>Our VIP group</b><span>Post a question to past customers before you buy</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
-        <a class="m-lift" href="{IG}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg><span><b>@the97world on Instagram</b><span>Check the comments and tagged posts</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
         <a class="m-lift" href="tel:+256762193386"><svg class="ic"><use href="#i-phone"/></svg><span><b>Call us</b><span>+256 762 193 386 · a person answers, in Kampala</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
         <a class="m-lift" href="/trust/"><svg class="ic"><use href="#i-shield"/></svg><span><b>Trust Centre</b><span>Five questions to ask any seller, us included</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
       </div>
