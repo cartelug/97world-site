@@ -1,0 +1,263 @@
+{
+ "_readme": [
+  "Every screenshot on /why-us/ is listed in 'shots'. To add one: redact it (tools/proof/redact.py), make the web sizes (tools/proof/add-shot.py), list it here, then run tools/proof/build-why-us.py.",
+  "added = the date the screenshot went on the site (YYYY-MM-DD). The page sorts newest first by this date, and by list order within a day (higher in the list = newer).",
+  "service must be one of the ids in 'services'. A service with no shots gets no card and no filter: it is named in the 'no screenshots yet' line instead, never padded with stand-ins.",
+  "stage: process (a sales chat or payment, no result shown), progress (delivery running), complete (ONLY if the screenshot itself shows it finished or delivered), message (a client writing to us).",
+  "order groups shots from the same order so the viewer can say so. note is shown under the screenshot in the viewer."
+ ],
+ "services": [
+  {
+   "id": "followers",
+   "label": "Followers & growth",
+   "short": "Followers",
+   "blurb": "Real followers on Instagram, TikTok, Facebook and YouTube.",
+   "href": "/growth/",
+   "cta": "Grow my audience",
+   "icon": "i-users"
+  },
+  {
+   "id": "subscriptions",
+   "label": "Subscriptions & tools",
+   "short": "Subscriptions",
+   "blurb": "Spotify Premium, Prime Video, Canva Pro, CapCut Pro and more.",
+   "href": "/subs/",
+   "cta": "Browse tools",
+   "icon": "i-play"
+  },
+  {
+   "id": "websites",
+   "label": "Websites & systems",
+   "short": "Websites",
+   "blurb": "Websites and systems for businesses.",
+   "href": "/business/",
+   "cta": "Build my business",
+   "icon": "i-globe"
+  },
+  {
+   "id": "design",
+   "label": "Fliers & design",
+   "short": "Design",
+   "blurb": "Fliers and designs for businesses and events.",
+   "href": "/business/#fliers",
+   "cta": "Order a design",
+   "icon": "i-brush"
+  },
+  {
+   "id": "emails",
+   "label": "Business emails",
+   "short": "Emails",
+   "blurb": "Email on your own business name.",
+   "href": "/business/#emails",
+   "cta": "Get business email",
+   "icon": "i-mail"
+  },
+  {
+   "id": "messages",
+   "label": "What clients say",
+   "short": "Client messages",
+   "blurb": "Replies clients sent when we asked what they thought, in their own words. Older chats are signed CartelUG: that's us.",
+   "href": "https://www.facebook.com/share/1C9cjQCknW/?mibextid=wwXIfr",
+   "cta": "Ask them yourself",
+   "icon": "i-chat"
+  }
+ ],
+ "shots": [
+  {
+   "slug": "netflix-delivered",
+   "service": "subscriptions",
+   "platform": "Netflix",
+   "stage": "complete",
+   "order": "Netflix order",
+   "title": "Logged in: “Okay, it's On”",
+   "body": "Profile set up, PIN sent, and the client confirms it works.",
+   "alt": "WhatsApp chat: 97 World sets up a Netflix profile, sends the PIN, the client confirms it's on. Client name, PIN and payment numbers painted over.",
+   "note": "From our earlier Netflix account service. Today we sell Netflix gift cards only, and the prices in this chat are not today's.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "netflix-sale",
+   "service": "subscriptions",
+   "platform": "Netflix",
+   "stage": "process",
+   "title": "“I had been struggling with Netflix but finally”",
+   "body": "Plan options and payment details set out in the chat.",
+   "alt": "WhatsApp chat: 97 World lists Netflix plans; the client says they had been struggling with Netflix. Number and payment details painted over.",
+   "note": "From our earlier Netflix account service. Today we sell Netflix gift cards only, and the prices in this chat are not today's.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "ig-order-start",
+   "service": "followers",
+   "platform": "Instagram",
+   "stage": "process",
+   "title": "“10 minutes they'll start”",
+   "body": "An Instagram order being started, updates sent in the chat.",
+   "alt": "WhatsApp chat: 97 World tells a client their Instagram order starts in 10 minutes, then shares their profile. Number, profile and suggested accounts painted over.",
+   "note": "This shows the order starting, not a result. The client's profile and the suggested accounts are painted over.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-spotify-4",
+   "service": "messages",
+   "platform": "Spotify Premium",
+   "stage": "message",
+   "title": "“I love the service, and it has made life easier for me.”",
+   "body": "A Spotify Premium client, asked for honest feedback.",
+   "alt": "WhatsApp chat: asked for feedback on Spotify Premium, a client replies they love the service and it made life easier. Name and photo painted over.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-spotify-2",
+   "service": "messages",
+   "platform": "Spotify Premium",
+   "stage": "message",
+   "title": "“Best service ever”",
+   "body": "“Do you know how convenient it is to pay for Spotify for 6 months”",
+   "alt": "WhatsApp chat: a Spotify Premium client replies Best service ever, convenient to pay for 6 months. Name and photo painted over.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-spotify-1",
+   "service": "messages",
+   "platform": "Spotify Premium",
+   "stage": "message",
+   "title": "“Very good service”",
+   "body": "“A good service for people who do not have credit or debit cards.”",
+   "alt": "WhatsApp chat: a Spotify Premium client says it's a good service for people without credit or debit cards, very good service. Name painted over.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-spotify-5",
+   "service": "messages",
+   "platform": "Spotify Premium",
+   "stage": "message",
+   "title": "“The prices and customer service is good so I love it”",
+   "body": "A Spotify Premium client, asked for honest feedback.",
+   "alt": "WhatsApp chat: a Spotify Premium client says the prices and customer service are good. Name and photo painted over.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-spotify-3",
+   "service": "messages",
+   "platform": "Spotify Premium",
+   "stage": "message",
+   "title": "“The customer service is really good”",
+   "body": "A Spotify Premium client, asked for honest feedback.",
+   "alt": "WhatsApp chat: a Spotify Premium client replies the customer service is really good. Name painted over.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-netflix-1",
+   "service": "messages",
+   "platform": "Netflix",
+   "stage": "message",
+   "title": "“As my husband comment, its very good”",
+   "body": "A Netflix client, asked for honest feedback.",
+   "alt": "WhatsApp chat: asked about the Netflix service, a client replies as my husband comment its very good. Name painted over.",
+   "note": "About our earlier Netflix account service. Today we sell Netflix gift cards only.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-netflix-3",
+   "service": "messages",
+   "platform": "Netflix",
+   "stage": "message",
+   "title": "“It's perfect”",
+   "body": "A Netflix client, asked for honest feedback.",
+   "alt": "WhatsApp chat: a Netflix client replies It's perfect. Name and photo painted over.",
+   "note": "About our earlier Netflix account service. Today we sell Netflix gift cards only.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-netflix-2",
+   "service": "messages",
+   "platform": "Netflix",
+   "stage": "message",
+   "title": "“It's actually great”",
+   "body": "A Netflix client, asked for honest feedback.",
+   "alt": "WhatsApp chat: a Netflix client replies It's actually great. Name and photo painted over.",
+   "note": "About our earlier Netflix account service. Today we sell Netflix gift cards only.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "review-netflix-4",
+   "service": "messages",
+   "platform": "Netflix",
+   "stage": "message",
+   "title": "“It had been okay so far”",
+   "body": "“Though the ‘device not in household’ is a nagging problem.”",
+   "alt": "WhatsApp chat: a Netflix client says it had been okay so far but the device not in household message is a nagging problem; 97 World replies with help. Name painted over.",
+   "note": "Not every reply is a rave, and we don't hide the ones that aren't. About our earlier Netflix account service. Today we sell Netflix gift cards only.",
+   "added": "2026-12-04"
+  },
+  {
+   "slug": "case-fb-after",
+   "service": "followers",
+   "platform": "Facebook",
+   "stage": "progress",
+   "added": "2026-11-17",
+   "order": "Facebook order 1",
+   "title": "Latest: 13K followers",
+   "body": "Same profile, same following and post count.",
+   "alt": "The same Facebook profile now showing 13K followers. Name and photos painted over.",
+   "note": "Delivery was still running when this was taken, so it shows progress, not a finished order."
+  },
+  {
+   "slug": "case-progress",
+   "service": "followers",
+   "platform": "Facebook",
+   "stage": "progress",
+   "added": "2026-11-17",
+   "order": "Facebook order 1",
+   "title": "Progress shared in chat",
+   "body": "“Boost nearly done.”",
+   "alt": "WhatsApp chat: 97 World sends the client's profile at 13K followers with the message Boost nearly done."
+  },
+  {
+   "slug": "case-payment-receipt",
+   "service": "followers",
+   "platform": "Facebook",
+   "stage": "process",
+   "added": "2026-11-17",
+   "order": "Facebook order 1",
+   "title": "Payment and receipt",
+   "body": "Mobile money in, a numbered receipt back.",
+   "alt": "WhatsApp chat: a mobile-money payment, then a 97 World receipt sent as a PDF. Amounts, names and numbers painted over."
+  },
+  {
+   "slug": "case-fb-before",
+   "service": "followers",
+   "platform": "Facebook",
+   "stage": "process",
+   "added": "2026-11-17",
+   "order": "Facebook order 1",
+   "title": "Before: 9.8K followers",
+   "body": "The client's profile before we started.",
+   "alt": "Facebook profile screenshot showing 9.8K followers. Name and photos painted over."
+  },
+  {
+   "slug": "offer-terms",
+   "service": "followers",
+   "platform": "Instagram + TikTok + Facebook",
+   "stage": "process",
+   "added": "2026-11-17",
+   "order": "Three-platform order",
+   "title": "Accounts checked, half now",
+   "body": "Half to start, the balance after completion.",
+   "alt": "WhatsApp chat: 97 World checks the client's three accounts, then agrees half to start and half after completion."
+  },
+  {
+   "slug": "offer-quote",
+   "service": "followers",
+   "platform": "Instagram + TikTok + Facebook",
+   "stage": "process",
+   "added": "2026-11-17",
+   "order": "Three-platform order",
+   "title": "The offer, in writing",
+   "body": "Package and price set out before anything is paid.",
+   "alt": "WhatsApp chat: 97 World sets out a followers offer and asks which platform the client wants.",
+   "note": "The prices in this chat were an earlier offer. Today's prices are on the Grow page."
+  }
+ ]
+}
