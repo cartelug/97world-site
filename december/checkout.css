@@ -109,3 +109,19 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 @media(max-width:850px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-copy{padding:30px}.hero h1{font-size:clamp(3rem,6vw,4rem)}.hero-text{margin-left:0;display:block}.hero-image{min-height:315px}.section-head{align-items:start}.proof{gap:4%}}
 @media(max-width:640px){.bar,.section,.hero{width:calc(100% - 32px)}header .bar{min-height:60px}.brand img{width:40px;height:40px}.brand{font-size:.88rem}nav{gap:.55rem}.nav-plans{display:none}.hero{grid-template-columns:1fr;margin-top:12px;border-radius:16px}.hero-copy{padding:26px 22px 24px}.hero h1{font-size:clamp(2.9rem,10.7vw,4.1rem)}.hero-image{min-height:0;aspect-ratio:2.6}.hero-image img{object-position:50% 35%}.hero .lead{margin:12px 0 15px}.hero-text{display:inline;margin:0 0 0 9px;font-size:.87rem}.hero .button{padding:11px 12px}.section-head,.proof,.faq,.checkout-grid,.track-grid{display:grid;grid-template-columns:1fr;gap:16px}.section-head{margin-bottom:16px}.section-head p:last-child{font-size:.94rem}.plan,.plan.feature{min-height:0;padding:16px 11px}.plan.feature{padding:15px 10px}.plans{gap:9px}.plan h3{font-size:clamp(1.8rem,7.1vw,2.45rem)}.plan .button{padding:7px;min-height:44px;font-size:.91rem}.plan .price{font-size:1rem}.plan .down{font-size:.8rem;margin-bottom:.8rem}.proof{padding:23px 15px}.shots img{height:100px}.inner{margin-top:20px}.back{margin-bottom:17px}footer .bar{gap:8px 16px;padding:14px 0}footer span{flex-basis:100%}.panel,.receipt{padding:19px}.receipt{order:-1}.receipt dl{margin:11px 0 4px}.receipt .eyebrow{margin-bottom:6px}.receipt dl div{padding:4px 0}.receipt .sub{font-size:.89rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+#contactLabel{margin-top:14px}
+.pay-details{margin:1rem 0}
+.pay-details>div{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pay-details dd{font-weight:760}
+.pay-details dd button{font-size:.84rem;margin-left:.25rem}
+#statusPanel>.link-btn{display:block}
+#trackNote{margin:.6rem 0 0}
+.admin-shell{max-width:1020px}
+.admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.admin-toolbar .button{margin:0}
+.admin-orders{display:grid;gap:12px}
+.admin-order h2{font-size:1.32rem;overflow-wrap:anywhere;margin-bottom:9px}
+.admin-order a,.admin-order p{overflow-wrap:anywhere}
+.admin-order p{margin:4px 0}
+.admin-order form{max-width:440px;margin-top:10px}
+.admin-order form .button{width:auto}
