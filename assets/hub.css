@@ -242,6 +242,7 @@ body[data-hub] .display-hero em {
 .flow-body { padding-top: 8px; }
 .flow-body h3 { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
 .flow-body p { font-size: 0.9rem; color: var(--clr-muted); line-height: 1.58; }
+.flow-body a { color: var(--hub); text-decoration: underline; text-underline-offset: .2em; }
 
 /* desktop gets the room to read this as a sequence at a glance instead of a
    scroll -- a horizontal stepper with the numbered nodes threaded on one

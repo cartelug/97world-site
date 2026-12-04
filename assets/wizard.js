@@ -147,7 +147,8 @@
 
             var pay = Wizard.$('payment-method');
             if (pay) {
-                pay.innerHTML = region.payments.map(function (m) {
+                var options = Wizard.cfg.paymentOptions && Wizard.cfg.paymentOptions[code];
+                pay.innerHTML = (options || region.payments).map(function (m) {
                     return '<option value="' + m + '">' + m + '</option>';
                 }).join('');
             }
@@ -323,7 +324,8 @@
                 splitWrap.hidden = split.balance <= 0;
                 if (split.balance > 0) {
                     var pct = Math.round((split.deposit / plan.price) * 100);
-                    Wizard.$('checkout-deposit-label').textContent = 'Pay now (' + pct + '%)';
+                    var depositLabel = Wizard.cfg.paymentOptions ? 'Deposit after confirmation' : 'Pay now';
+                    Wizard.$('checkout-deposit-label').textContent = depositLabel + ' (' + pct + '%)';
                     Wizard.$('checkout-deposit').textContent = OrderKit.money(split.deposit, currency);
                     Wizard.$('checkout-balance').textContent = OrderKit.money(split.balance, currency);
                 }
@@ -412,6 +414,11 @@
                 var typed = Wizard.$('ref-code').value.trim();
                 if (typed) referrer = typed;
             }
+            var campaign = new URLSearchParams(window.location.search);
+            if (Wizard.cfg.platform === 'website' && campaign.get('utm_source') === 'meta' &&
+                campaign.get('utm_medium') === 'paid_social' && campaign.get('utm_campaign') === 'website_package') {
+                referrer = referrer === 'Direct' ? '97 World website ad' : referrer + ' / 97 World website ad';
+            }
 
             // one optional extra choice (the bundle page uses it for platform)
             var extraEl = Wizard.$('extra-select');
@@ -448,7 +455,8 @@
             var splitLines = '';
             if (split.balance > 0) {
                 var pctLabel = Math.round((split.deposit / order.plan.price) * 100);
-                splitLines = '*Pay now (' + pctLabel + '%):* ' + OrderKit.money(split.deposit, region.currency) + '\n' +
+                var depositLabel = Wizard.cfg.paymentOptions ? 'Deposit after confirmation' : 'Pay now';
+                splitLines = '*' + depositLabel + ' (' + pctLabel + '%):* ' + OrderKit.money(split.deposit, region.currency) + '\n' +
                     '*Balance after completion:* ' + OrderKit.money(split.balance, region.currency) + '\n';
             }
 

@@ -41,6 +41,11 @@ const WEBSITE_GIFTS = [
     { icon: 'fa-calendar-check', title: 'Free page-list planning call', sub: "We'll map out exactly what your site needs before anything starts." },
     { icon: 'fa-globe', title: 'Free domain name check', sub: "We'll check what's available for your business and advise, no charge." }
 ];
+const WEBSITE_PROOF = [
+    { icon: 'fa-list-check', title: 'Agree the scope before you pay', body: 'We confirm the pages, features and delivery date with you on WhatsApp.' },
+    { icon: 'fa-mobile-screen', title: 'Review your site before we launch', body: 'You can check the website on your own phone and approve it before launch.' },
+    { icon: 'fa-wallet', title: 'Two payments', body: 'A 50% deposit starts work. The balance is due after launch.' }
+];
 
 /* Subscription resells (Prime Video and anything added after it) are a
  * different promise from a boost order — there's no "delivery pace" or
@@ -288,7 +293,12 @@ const PAGES = [
         icon: 'fas fa-building',
         platform: 'website',
         backHref: '/business/', backLabel: 'Back to business',
-        gifts: WEBSITE_GIFTS
+        gifts: WEBSITE_GIFTS,
+        proof: WEBSITE_PROOF,
+        paymentOptions: {
+            UG: ['Mobile Money (confirm wallet on WhatsApp)', 'Cash at our office (arrange first)'],
+            SS: ['Mobile Money to Uganda (confirm on WhatsApp)', 'Mobile Money agent (arrange first)']
+        }
     },
     // Shared-profile subscription resells, not boost services — see the
     // SUBSCRIPTIONS block in assets/pricing.js. Priced for Uganda (UGX)
@@ -529,7 +539,7 @@ ${p.extraOptions.map((o) => `                        <option value="${o}">${o}</
                 <div class="field select-box">
                     <select id="payment-method" aria-label="Payment method"></select>
                 </div>
-                <p class="checkout-submit-note"><i class="fas fa-camera"></i> After paying, send us a screenshot of the payment on WhatsApp.</p>
+                <p class="checkout-submit-note">${p.paymentOptions ? '<i class="fas fa-wallet"></i> Confirm the amount and recipient with us first. <a href="/payments/" class="m-press">See the Mobile Money guide.</a>' : '<i class="fas fa-camera"></i> After paying, send us a screenshot of the payment on WhatsApp.'}</p>
 
                 <div class="ref-block">
                     <div class="ref-row">
@@ -589,9 +599,10 @@ ${p.extraOptions.map((o) => `                        <option value="${o}">${o}</
             <a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener" class="is-wa"><i class="fab fa-whatsapp"></i> Ask before you order</a>
         </div>
 
-        <p class="ord-foot">
+        <p class="ord-foot">${p.paymentOptions ? `
+            <a href="/business/">Package details</a> · <a href="/payments/">Mobile Money guide</a> · <a href="/terms-of-service/">Terms</a> · <a href="/privacy-policy/">Privacy</a>` : `
             Your account stays yours — we never ask for a password.<br>
-            <a href="/growth/">All plans</a> · <a href="/terms-of-service/">Terms</a> · <a href="/privacy-policy/">Privacy</a>
+            <a href="/growth/">All plans</a> · <a href="/terms-of-service/">Terms</a> · <a href="/privacy-policy/">Privacy</a>`}
         </p>
     </main>
 
@@ -602,7 +613,7 @@ ${p.extraOptions.map((o) => `                        <option value="${o}">${o}</
     <script src="/assets/pricing.js"></script>
     <script src="/assets/motion.js" defer></script>
     <script src="/assets/order.js"></script>
-    <script src="/assets/wizard.js?v=${ASSET_VERSION}"></script>
+    <script src="/assets/wizard.js?v=${p.paymentOptions ? '20261204-website-payment' : ASSET_VERSION}"></script>
     <script src="script.js"></script>
 <script src="/assets/preloader.js" defer></script>
 </body>
@@ -629,6 +640,7 @@ OrderWizard.start(${JSON.stringify({
     ...(p.services ? { services: p.services } : {}),
     ...(typeof p.depositPct === 'number' ? { depositPct: p.depositPct } : {}),
     ...(p.fixedRegion ? { fixedRegion: p.fixedRegion } : {}),
+    ...(p.paymentOptions ? { paymentOptions: p.paymentOptions } : {}),
     gifts: p.gifts || GIFTS,
     proof: p.proof || PROOF
 }, null, 4)});

@@ -1,0 +1,88 @@
+:root {
+    color-scheme: dark;
+    --background: #080c0a;
+    --surface: #111a16;
+    --line: #31443b;
+    --ink: #f3f9f6;
+    --soft: #b9cbc2;
+    --accent: #8cf6bf;
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--ink);
+    font: 1rem/1.55 system-ui, sans-serif;
+}
+.wrap { width: min(100% - 2rem, 64rem); margin-inline: auto; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.14; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); letter-spacing: -.06em; }
+h1 em { color: var(--accent); font-style: normal; }
+h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); letter-spacing: -.025em; }
+h3 { font-size: 1.4rem; }
+p, li { color: var(--soft); }
+b, strong { color: var(--ink); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+.site-head { border-bottom: 1px solid var(--line); }
+.site-head-inner, .brand, .route-heading, .site-foot { display: flex; align-items: center; gap: .75rem; }
+.site-head-inner { min-height: 4rem; justify-content: space-between; }
+.brand { font-weight: 750; text-decoration: none; }
+.brand img { object-fit: contain; border-radius: .4rem; }
+.site-link { color: var(--soft); padding-block: .7rem; text-underline-offset: .2em; }
+.site-link:hover { color: var(--ink); }
+
+.intro { padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 5vw, 3.5rem); }
+.intro p { max-width: 39rem; margin-top: .9rem; }
+.intro .button { margin-top: 1.25rem; }
+.button, .copy {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 2.75rem;
+    padding: .65rem 1rem;
+    border-radius: .6rem;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+.button-primary { background: var(--accent); color: #0b2416; }
+.button-primary:hover { filter: brightness(1.08); }
+.copy { cursor: pointer; color: var(--accent); border: 1px solid var(--line); background: var(--surface); font-size: .875rem; }
+.copy:hover { border-color: var(--accent); }
+
+.send-heading, .country-links { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+.send-heading { justify-content: space-between; }
+.country-links { gap: .5rem; }
+.country-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--accent); text-decoration: none; }
+.country-links a:hover { border-color: var(--accent); }
+.routes { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1.05rem, 3vw, 1.65rem); scroll-margin-top: 1rem; }
+.card:target { border-color: var(--accent); }
+.route-heading img { flex: none; border-radius: .2rem; object-fit: cover; }
+.route-heading + p, .report h2 + p { margin-top: .5rem; }
+.wallet { display: flex; align-items: center; justify-content: space-between; gap: .5rem .8rem; flex-wrap: wrap; margin-top: 1rem; padding: .8rem; border-radius: .65rem; background: var(--background); }
+.wallet small { display: block; font-size: .875rem; color: var(--soft); }
+.wallet strong { display: block; font-size: clamp(1.15rem, 3vw, 1.4rem); font-variant-numeric: tabular-nums; }
+.card ol { margin: 1rem 0 0; padding-inline-start: 1.35rem; }
+.card li + li { margin-top: .65rem; }
+.card li::marker { color: var(--accent); font-weight: 750; }
+.notice { padding: .9rem 1rem; margin-top: 1rem; border: 1px solid var(--line); border-radius: .65rem; }
+.report { margin-block: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.report p { max-width: 36rem; }
+.report .button { flex-shrink: 0; }
+.site-foot { padding-block: .5rem 1.5rem; gap: 1.3rem; flex-wrap: wrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+@media (max-width: 44rem) {
+    .routes { grid-template-columns: 1fr; }
+    .report { align-items: stretch; flex-direction: column; }
+}
+@media (max-width: 26rem) {
+    .intro .button { width: 100%; }
+}

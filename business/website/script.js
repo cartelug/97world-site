@@ -14,6 +14,16 @@ OrderWizard.start({
     "service": "Website Package",
     "targetLabel": "Business or domain name",
     "targetError": "We need your business or domain name",
+    "paymentOptions": {
+        "UG": [
+            "Mobile Money (confirm wallet on WhatsApp)",
+            "Cash at our office (arrange first)"
+        ],
+        "SS": [
+            "Mobile Money to Uganda (confirm on WhatsApp)",
+            "Mobile Money agent (arrange first)"
+        ]
+    },
     "gifts": [
         {
             "icon": "fa-calendar-check",
@@ -28,19 +38,19 @@ OrderWizard.start({
     ],
     "proof": [
         {
-            "icon": "fa-lock",
-            "title": "We never ask for your password",
-            "body": "Delivery works entirely from your public handle. Your login stays yours."
+            "icon": "fa-list-check",
+            "title": "Agree the scope before you pay",
+            "body": "We confirm the pages, features and delivery date with you on WhatsApp."
         },
         {
-            "icon": "fa-bolt",
-            "title": "You watch it start before you finish paying",
-            "body": "The first batch lands in 1–6 hours. 50% starts the order, and the balance is due after the agreed delivery is finished."
+            "icon": "fa-mobile-screen",
+            "title": "Review your site before we launch",
+            "body": "You can check the website on your own phone and approve it before launch."
         },
         {
-            "icon": "fa-location-dot",
-            "title": "We are actually here",
-            "body": "Kampala-based. Pay by MTN or Airtel Money, or bring cash to the office."
+            "icon": "fa-wallet",
+            "title": "Two payments",
+            "body": "A 50% deposit starts work. The balance is due after launch."
         }
     ]
 });

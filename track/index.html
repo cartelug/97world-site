@@ -99,11 +99,11 @@
 
     <section class="g-wrap g-sec">
         <div class="g-sec-head">
-            <h2>Can't find your number?</h2>
-            <p>Check your checkout or order confirmation. If you still need help, contact support.</p>
+            <h2>Need help with your order?</h2>
+            <p>If you ordered on WhatsApp or can’t load your order here, message us for an update.</p>
         </div>
         <a href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27d%20like%20to%20check%20on%20my%20order."
-           target="_blank" rel="noopener" class="g-btn g-btn--ghost g-btn--wide">
+           target="_blank" rel="noopener" class="g-btn g-btn--ghost g-btn--wide m-press" id="trackHelp">
             <i class="fab fa-whatsapp"></i> Message support
         </a>
     </section>
@@ -283,8 +283,10 @@
             out.hidden = true;
         }
         currentRef = ref;
-        document.getElementById('resWa').href = 'https://wa.me/' + WA + '?text=' +
+        var helpUrl = 'https://wa.me/' + WA + '?text=' +
             encodeURIComponent('Hi 97 World, please give me the status of order ' + ref + '.');
+        document.getElementById('resWa').href = helpUrl;
+        document.getElementById('trackHelp').href = helpUrl;
         loadStatus(ref);
     }
 
