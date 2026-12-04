@@ -246,9 +246,10 @@ h1{font-size:clamp(36px,9vw,72px);line-height:1.02;letter-spacing:-.03em;margin:
 /* Marquee: real screenshots drifting past. Transform only. */
 .mq{margin-top:38px;display:grid;gap:12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .mq-row{overflow:hidden}
-.mq-track{display:flex;gap:12px;width:max-content;animation:mq calc(var(--n) * 5s) linear infinite}
+.mq-track{display:flex;gap:12px;width:max-content;animation:mq calc(var(--n) * 5s) linear infinite;will-change:transform;backface-visibility:hidden}
+.mq.is-off .mq-track{animation-play-state:paused}
 .mq-row--rev .mq-track{animation-direction:reverse}
-.mq:hover .mq-track{animation-play-state:paused}
+@media (hover:hover){.mq:hover .mq-track{animation-play-state:paused}}
 .mq-it{flex:none;height:clamp(170px,30vw,240px);aspect-ratio:var(--ar);border-radius:14px;overflow:hidden;background:#141418 center/cover no-repeat;box-shadow:0 0 0 1px var(--line),0 16px 34px -20px rgba(0,0,0,.9)}
 .mq-it img{width:100%;height:100%;object-fit:cover}
 @keyframes mq{to{transform:translate3d(-50%,0,0)}}
@@ -266,7 +267,7 @@ h1{font-size:clamp(36px,9vw,72px);line-height:1.02;letter-spacing:-.03em;margin:
   .hf-tag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:9px 14px;border-radius:999px;font-size:13px;color:#d4d4da;background:rgba(13,13,16,.92);box-shadow:inset 0 0 0 1px var(--line)}
   .hf-tag b{color:#fff}
 }
-@keyframes hfIn{from{opacity:0;filter:blur(6px)}}
+@keyframes hfIn{from{opacity:0;translate:0 18px}}
 /* The second copy of each row starts where the first ends, so the loop is seamless:
    the gap after the last item is part of the distance travelled. */
 .mq-track{padding-right:12px}
@@ -602,6 +603,15 @@ JS = r"""
       bar.classList.toggle('is-in', !es[0].isIntersecting);
     }).observe(heroRow);
   } else bar.classList.add('is-in');
+
+  // Stop the drifting rows while they're off screen: no wasted frames
+  // competing with the scroll.
+  var mqEl = $('.mq');
+  if ('IntersectionObserver' in window && mqEl) {
+    new IntersectionObserver(function (es) {
+      mqEl.classList.toggle('is-off', !es[0].isIntersecting);
+    }, { rootMargin: '100px 0px' }).observe(mqEl);
+  }
 
   /* ------------------------------------------------------- viewer --- */
   var pv = $('#pv'), fig = $('#pvFig'), box = $('#pvBox'), src = $('#pvSrc'), img = $('#pvImg');
