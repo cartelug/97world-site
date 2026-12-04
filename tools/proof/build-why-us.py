@@ -41,7 +41,7 @@ for pos, s in enumerate(M['shots']):
     assert s['service'] in SVC, f"{s['slug']}: unknown service {s['service']!r}"
     assert s['stage'] in STAGES, f"{s['slug']}: unknown stage {s['stage']!r}"
     datetime.date.fromisoformat(s['added'])
-    for w in (320, 720):
+    for w in (160, 320, 720):
         for ext in ('avif', 'webp'):
             p = os.path.join(FAST, f"{s['slug']}-{w}.{ext}")
             assert os.path.exists(p), f'missing {p}'
@@ -68,11 +68,22 @@ latest_date = nice_date(shots[0]['added']) if shots else ''
 assert N, 'no screenshots listed'
 
 # -------------------------------------------------------- fragments ---
-def picture(s, eager=False, alt=None, cls=''):
-    a = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
-    return (f'<picture><source type="image/avif" srcset="/IMAGES/proof/fast/{s["slug"]}-320.avif">'
-            f'<img src="/IMAGES/proof/fast/{s["slug"]}-320.webp" width="{s["w"]}" height="{s["h"]}" '
+def picture(s, eager=False, alt=None, cls='', sizes=None, high=False):
+    # eager: in the first screen, so no lazy-load delay. high: the one image
+    # the browser should fetch before anything else.
+    if eager:
+        a = ('fetchpriority="high" ' if high else '') + 'decoding="async"'
+    else:
+        a = 'loading="lazy" decoding="async"'
+    f = f'/IMAGES/proof/fast/{s["slug"]}'
+    sz = sizes or '200px'
+    return (f'<picture><source type="image/avif" srcset="{f}-160.avif 160w, {f}-320.avif 320w" sizes="{sz}">'
+            f'<img src="{f}-320.webp" srcset="{f}-160.webp 160w, {f}-320.webp 320w" sizes="{sz}" width="{s["w"]}" height="{s["h"]}" '
             f'alt="{e(s["alt"] if alt is None else alt)}"{f" class={cls!r}" if cls else ""} {a}></picture>')
+
+def by_height(s, h):
+    # The width a fixed-height thumbnail is drawn at.
+    return f'{max(40, round(h * s["w"] / s["h"]))}px'
 
 def stage_pill(s):
     label, cls = STAGES[s['stage']]
@@ -85,7 +96,7 @@ def shot_button(s, eager=False, step=None):
     sv = SVC[s['service']]
     return f'''<button type="button" class="shot m-press" data-i="{s['i']}">
             <span class="frame lq{s['i']}" style="--ar:{s['w']}/{s['h']}">
-              {picture(s, eager)}
+              {picture(s, eager, sizes='(max-width:639px) 46vw, 210px')}
               <span class="new" data-new="{s['added']}" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -104,7 +115,7 @@ def mq_row(items, rev):
         items = items + items
     imgs = ''.join(
         f'<span class="mq-it lq{s["i"]}" style="--ar:{s["w"]}/{s["h"]}">'
-        f'{picture(s, eager=(k < 4 and not rev), alt="")}</span>' for k, s in enumerate(items))
+        f'{picture(s, eager=(k < 5), alt="", sizes=f"(max-width:800px) {by_height(s, 170)}, {by_height(s, 240)}")}</span>' for k, s in enumerate(items))
     return f'<div class="mq-row{" mq-row--rev" if rev else ""}" style="--n:{len(items)}"><div class="mq-track">{imgs}{imgs}</div></div>'
 
 pool = shots[:24]
@@ -112,7 +123,7 @@ mq = mq_row(pool[0::2] or pool, False) + mq_row(pool[1::2] or pool, True)
 
 # Hero (desktop): the three newest, fanned. Decorative; the wall has them as buttons.
 hero_fan = ''.join(
-    f'<span class="hf lq{s["i"]}" style="--ar:{s["w"]}/{s["h"]}">{picture(s, eager=True, alt="")}</span>' for s in shots[:3])
+    f'<span class="hf lq{s["i"]}" style="--ar:{s["w"]}/{s["h"]}">{picture(s, eager=True, alt="", sizes=by_height(s, 400), high=(s is shots[0]))}</span>' for s in shots[:3])
 LQ = ''.join(f'.lq{s["i"]}{{background-image:url({s["lqip"]})}}' for s in shots)
 
 latest = shots[:8]
@@ -120,7 +131,7 @@ latest_html = '\n'.join(f'        <li>{shot_button(s, eager=(k < 2))}</li>' for 
 
 def svc_card(sv):
     mine = [s for s in shots if s['service'] == sv['id']]
-    fan = ''.join(f'<span class="fan-it lq{s["i"]}" style="--ar:{s["w"]}/{s["h"]}">{picture(s, alt="")}</span>'
+    fan = ''.join(f'<span class="fan-it lq{s["i"]}" style="--ar:{s["w"]}/{s["h"]}">{picture(s, alt="", sizes=by_height(s, 220))}</span>'
                   for k, s in enumerate(mine[:3]))
     ext = sv['href'].startswith('http')
     tgt = ' target="_blank" rel="noopener"' if ext else ''
@@ -149,7 +160,7 @@ def quote_card(s):
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">{e(s['title'].strip('“”'))}</span>
           <span class="q-foot">
-            <span class="q-thumb lq{s['i']}" style="--ar:{s['w']}/{s['h']}">{picture(s, alt='')}</span>
+            <span class="q-thumb lq{s['i']}" style="--ar:{s['w']}/{s['h']}">{picture(s, alt='', sizes='40px')}</span>
             <span><b>{e(s.get('platform') or SVC[s['service']]['short'])} client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>'''
@@ -663,7 +674,21 @@ JS = r"""
     show(j, d);
   }
 
-  $$('.shot').forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
+  var warmed = {};
+  function warm(b) {
+    var s = FEED[+b.getAttribute('data-i')];
+    if (!s || warmed[s.slug]) return;
+    warmed[s.slug] = 1;
+    var p = new Image();
+    p.src = BASE + s.slug + '-720.' + (avifOK() ? 'avif' : 'webp');
+  }
+  // Same format the thumbnails came in: avif where the browser took avif.
+  function avifOK() { var t = document.querySelector('.frame img'); return !!(t && /\.avif/.test(t.currentSrc || '')); }
+  $$('.shot').forEach(function (b) {
+    b.addEventListener('click', function () { open(b); });
+    b.addEventListener('pointerenter', function () { warm(b); }, { passive: true });
+    b.addEventListener('touchstart', function () { warm(b); }, { passive: true });
+  });
   $('#pvX').addEventListener('click', close);
   $$('.round[data-dir]', pv).forEach(function (n) {
     n.addEventListener('click', function () { step(+n.getAttribute('data-dir')); });
@@ -708,6 +733,8 @@ def social_card(sp):
         </a>'''
 social_html = '\n        '.join(social_card(sp) for sp in M.get('social', []))
 
+MOTION_CSS = open(os.path.join(ROOT, 'assets', 'motion.css'), encoding='utf-8').read()
+
 # -------------------------------------------------------------- page ---
 quotes_sec = '' if not msgs else f'''<section class="sec" id="say" aria-labelledby="say-title">
     <div class="wrap">
@@ -738,9 +765,9 @@ page = f'''<!DOCTYPE html>
 <meta property="og:description" content="Real screenshots from real orders, newest first. Private details painted over.">
 <meta property="og:image" content="https://the97.world/IMAGES/proof/fast/{first['slug']}-720.webp">
 <link rel="icon" href="/IMAGES/logo.png" type="image/png">
-<link rel="preload" as="image" href="/IMAGES/proof/fast/{first['slug']}-320.avif" type="image/avif" fetchpriority="high">
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/IMAGES/proof/fast/{first['slug']}-160.avif 160w, /IMAGES/proof/fast/{first['slug']}-320.avif 320w" imagesizes="{by_height(first, 240)}">
 <script>document.documentElement.className+=' js'</script>
+<style>{MOTION_CSS}</style>
 <style>{CSS}{LQ}</style>
 </head>
 <body>

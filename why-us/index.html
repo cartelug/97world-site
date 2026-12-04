@@ -11,9 +11,140 @@
 <meta property="og:description" content="Real screenshots from real orders, newest first. Private details painted over.">
 <meta property="og:image" content="https://the97.world/IMAGES/proof/fast/netflix-delivered-720.webp">
 <link rel="icon" href="/IMAGES/logo.png" type="image/png">
-<link rel="preload" as="image" href="/IMAGES/proof/fast/netflix-delivered-320.avif" type="image/avif" fetchpriority="high">
-<link rel="stylesheet" href="/assets/motion.css">
+<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" imagesizes="111px">
 <script>document.documentElement.className+=' js'</script>
+<style>/**
+ * 97 WORLD — MOTION
+ *
+ * One motion vocabulary for every surface: the dark marketing pages, the
+ * order wizard, and the light /growth/ product page. Before this there were
+ * three separate reveal implementations that had drifted to different
+ * timings, so the same gesture felt different depending which page you were
+ * on.
+ *
+ * Rules this file holds itself to:
+ *   - Motion communicates state. It does not decorate.
+ *   - 160–420ms, natural easing. Nothing bounces for its own sake.
+ *   - Only opacity, transform and filter animate — never a property that
+ *     forces layout, so scrolling stays on the compositor.
+ *   - `will-change` is switched on by motion.js only while a transition is
+ *     actually running, never parked on an element for the session.
+ *   - Everything collapses to nothing under prefers-reduced-motion.
+ */
+
+:root {
+    --m-quick: 160ms;
+    --m-base: 260ms;
+    --m-slow: 380ms;
+    --m-reveal: 480ms;
+
+    /* decelerating — things arrive, they don't overshoot */
+    --m-out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* a little life on press/pop, kept well short of a bounce */
+    --m-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --m-inout: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --m-stagger: 70ms;
+}
+
+/* ============================================ REVEAL PRIMITIVES === */
+
+.m-up, .m-fade, .m-scale, .m-left, .m-right {
+    opacity: 0;
+    transition: opacity var(--m-reveal) var(--m-out), transform var(--m-reveal) var(--m-out);
+    transition-delay: calc(var(--i, 0) * var(--m-stagger));
+}
+.m-up    { transform: translate3d(0, 22px, 0); }
+.m-scale { transform: scale(0.965); }
+.m-left  { transform: translate3d(-24px, 0, 0); }
+.m-right { transform: translate3d(24px, 0, 0); }
+
+.m-up.is-in, .m-fade.is-in, .m-scale.is-in, .m-left.is-in, .m-right.is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* children of a stagger group animate as one wave */
+[data-stagger] > * {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity var(--m-reveal) var(--m-out), transform var(--m-reveal) var(--m-out);
+    transition-delay: calc(var(--i, 0) * var(--m-stagger));
+}
+[data-stagger].is-in > * { opacity: 1; transform: none; }
+
+/* pinned only while something is actually moving */
+.m-busy { will-change: opacity, transform; }
+
+/* ================================================ TOUCH FEEL === */
+
+/* Anything tappable should answer immediately. Scale only — no shadow or
+   colour change on press, which would read as a state change rather than
+   an acknowledgement. */
+.m-press { transition: transform var(--m-quick) var(--m-out); }
+.m-press:active { transform: scale(0.975); }
+
+/* Cards that are targets rather than buttons lift instead of compress. */
+.m-lift { transition: transform var(--m-base) var(--m-out), box-shadow var(--m-base) var(--m-out); }
+@media (hover: hover) {
+    .m-lift:hover { transform: translateY(-3px); }
+}
+
+/* An arrow that leans toward where it's taking you. */
+.m-arrow i, .m-arrow .m-arrow-ic { transition: transform var(--m-base) var(--m-out); }
+@media (hover: hover) {
+    .m-arrow:hover i, .m-arrow:hover .m-arrow-ic { transform: translateX(4px); }
+}
+
+/* ============================================ VALUE CHANGES === */
+
+/* When a figure changes, the figure moves — not the bar around it. */
+.m-roll { display: inline-block; transition: opacity var(--m-quick) var(--m-out), transform var(--m-quick) var(--m-out); }
+.m-roll.is-swap { opacity: 0; transform: translateY(-7px); }
+
+/* Content replaced in place (a tab switch, a re-rendered step). */
+.m-swap { animation: mSwap var(--m-base) var(--m-out); }
+@keyframes mSwap {
+    from { opacity: 0; transform: translate3d(0, 9px, 0); }
+}
+
+/* A one-shot confirmation on something that just became true. */
+.m-pop-in { animation: mPop var(--m-slow) var(--m-pop); }
+@keyframes mPop {
+    from { opacity: 0; transform: scale(0.6); }
+}
+
+/* Draws attention to a block whose meaning just changed (a price that
+   dropped, a mode that unlocked). Runs once, then gets out of the way. */
+.m-flash { animation: mFlash 900ms var(--m-out); }
+@keyframes mFlash {
+    0%   { box-shadow: 0 0 0 0 var(--m-flash-tint, rgba(0, 168, 115, 0.34)); }
+    100% { box-shadow: 0 0 0 14px rgba(0, 0, 0, 0); }
+}
+
+/* ================================================= ENTRANCE === */
+
+/* First paint: the page settles rather than snapping in. Applied to body
+   by motion.js so it can never leave content invisible if JS fails. */
+.m-enter { animation: mEnter var(--m-slow) var(--m-out); }
+@keyframes mEnter {
+    from { opacity: 0; }
+}
+
+/* ================================================ REDUCED === */
+
+@media (prefers-reduced-motion: reduce) {
+    .m-up, .m-fade, .m-scale, .m-left, .m-right,
+    [data-stagger] > * {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .m-press:active, .m-lift:hover { transform: none !important; }
+    .m-swap, .m-pop-in, .m-flash, .m-enter { animation: none !important; }
+    .m-roll.is-swap { opacity: 1; transform: none; }
+}
+</style>
 <style>
 :root{
   --bg:#050505;--surface:#0d0d10;--surface-2:#131317;--line:rgba(255,255,255,.09);--text:#fff;--muted:#9a9aa3;
@@ -357,9 +488,9 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
       </div>
       <p class="fresh m-swap" style="animation-delay:240ms"><span class="pulse" aria-hidden="true"></span>Last added <b><time class="ago" style="display:inline;margin:0;font-size:inherit;color:inherit" datetime="2026-12-04" data-added="2026-12-04" data-bare>4 Dec 2026</time></b><span class="sep">·</span>18 screenshots<span class="sep">·</span>3 services</p>
       </div>
-      <div class="hero-fan" aria-hidden="true"><span class="hf lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-320.avif"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" width="320" height="692" alt="" fetchpriority="high" decoding="async"></picture></span><span class="hf lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-320.avif"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" width="320" height="686" alt="" fetchpriority="high" decoding="async"></picture></span><span class="hf lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-320.avif"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" width="320" height="693" alt="" fetchpriority="high" decoding="async"></picture></span><span class="hf-tag"><span class="pulse"></span>Newest screenshot · <b><time datetime="2026-12-04" data-added="2026-12-04" data-bare>4 Dec 2026</time></b></span></div>
+      <div class="hero-fan" aria-hidden="true"><span class="hf lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="185px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="185px" width="320" height="692" alt="" fetchpriority="high" decoding="async"></picture></span><span class="hf lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="187px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="187px" width="320" height="686" alt="" decoding="async"></picture></span><span class="hf lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="185px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="185px" width="320" height="693" alt="" decoding="async"></picture></span><span class="hf-tag"><span class="pulse"></span>Newest screenshot · <b><time datetime="2026-12-04" data-added="2026-12-04" data-bare>4 Dec 2026</time></b></span></div>
     </div>
-    <div class="mq" aria-hidden="true"><div class="mq-row" style="--n:9"><div class="mq-track"><span class="mq-it lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-320.avif"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" width="320" height="692" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-320.avif"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" width="320" height="693" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-320.avif"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" width="320" height="376" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq6" style="--ar:320/385"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-320.avif"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" width="320" height="385" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq8" style="--ar:320/460"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-320.avif"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" width="320" height="460" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq10" style="--ar:320/377"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-320.avif"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" width="320" height="377" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq12" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-320.avif"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq14" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-payment-receipt-320.avif"><img src="/IMAGES/proof/fast/case-payment-receipt-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq16" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-terms-320.avif"><img src="/IMAGES/proof/fast/offer-terms-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-320.avif"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" width="320" height="692" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-320.avif"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" width="320" height="693" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-320.avif"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" width="320" height="376" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq6" style="--ar:320/385"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-320.avif"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" width="320" height="385" alt="" fetchpriority="high" decoding="async"></picture></span><span class="mq-it lq8" style="--ar:320/460"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-320.avif"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" width="320" height="460" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq10" style="--ar:320/377"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-320.avif"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" width="320" height="377" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq12" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-320.avif"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq14" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-payment-receipt-320.avif"><img src="/IMAGES/proof/fast/case-payment-receipt-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq16" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-terms-320.avif"><img src="/IMAGES/proof/fast/offer-terms-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span></div></div><div class="mq-row mq-row--rev" style="--n:9"><div class="mq-track"><span class="mq-it lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-320.avif"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" width="320" height="686" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-320.avif"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" width="320" height="328" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-320.avif"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" width="320" height="407" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq7" style="--ar:320/327"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-320.avif"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" width="320" height="327" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq9" style="--ar:320/442"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-320.avif"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" width="320" height="442" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq11" style="--ar:320/417"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-320.avif"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" width="320" height="417" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq13" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-320.avif"><img src="/IMAGES/proof/fast/case-progress-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq15" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-before-320.avif"><img src="/IMAGES/proof/fast/case-fb-before-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq17" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-quote-320.avif"><img src="/IMAGES/proof/fast/offer-quote-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-320.avif"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" width="320" height="686" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-320.avif"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" width="320" height="328" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-320.avif"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" width="320" height="407" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq7" style="--ar:320/327"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-320.avif"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" width="320" height="327" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq9" style="--ar:320/442"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-320.avif"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" width="320" height="442" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq11" style="--ar:320/417"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-320.avif"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" width="320" height="417" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq13" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-320.avif"><img src="/IMAGES/proof/fast/case-progress-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq15" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-before-320.avif"><img src="/IMAGES/proof/fast/case-fb-before-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq17" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-quote-320.avif"><img src="/IMAGES/proof/fast/offer-quote-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span></div></div></div>
+    <div class="mq" aria-hidden="true"><div class="mq-row" style="--n:9"><div class="mq-track"><span class="mq-it lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="(max-width:800px) 79px, 111px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="(max-width:800px) 79px, 111px" width="320" height="692" alt="" decoding="async"></picture></span><span class="mq-it lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" decoding="async"></picture></span><span class="mq-it lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-160.avif 160w, /IMAGES/proof/fast/review-spotify-2-320.avif 320w" sizes="(max-width:800px) 145px, 204px"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" srcset="/IMAGES/proof/fast/review-spotify-2-160.webp 160w, /IMAGES/proof/fast/review-spotify-2-320.webp 320w" sizes="(max-width:800px) 145px, 204px" width="320" height="376" alt="" decoding="async"></picture></span><span class="mq-it lq6" style="--ar:320/385"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-160.avif 160w, /IMAGES/proof/fast/review-spotify-5-320.avif 320w" sizes="(max-width:800px) 141px, 199px"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" srcset="/IMAGES/proof/fast/review-spotify-5-160.webp 160w, /IMAGES/proof/fast/review-spotify-5-320.webp 320w" sizes="(max-width:800px) 141px, 199px" width="320" height="385" alt="" decoding="async"></picture></span><span class="mq-it lq8" style="--ar:320/460"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-160.avif 160w, /IMAGES/proof/fast/review-netflix-1-320.avif 320w" sizes="(max-width:800px) 118px, 167px"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" srcset="/IMAGES/proof/fast/review-netflix-1-160.webp 160w, /IMAGES/proof/fast/review-netflix-1-320.webp 320w" sizes="(max-width:800px) 118px, 167px" width="320" height="460" alt="" decoding="async"></picture></span><span class="mq-it lq10" style="--ar:320/377"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-160.avif 160w, /IMAGES/proof/fast/review-netflix-2-320.avif 320w" sizes="(max-width:800px) 144px, 204px"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" srcset="/IMAGES/proof/fast/review-netflix-2-160.webp 160w, /IMAGES/proof/fast/review-netflix-2-320.webp 320w" sizes="(max-width:800px) 144px, 204px" width="320" height="377" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq12" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-160.avif 160w, /IMAGES/proof/fast/case-fb-after-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" srcset="/IMAGES/proof/fast/case-fb-after-160.webp 160w, /IMAGES/proof/fast/case-fb-after-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq14" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-payment-receipt-160.avif 160w, /IMAGES/proof/fast/case-payment-receipt-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-payment-receipt-320.webp" srcset="/IMAGES/proof/fast/case-payment-receipt-160.webp 160w, /IMAGES/proof/fast/case-payment-receipt-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq16" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-terms-160.avif 160w, /IMAGES/proof/fast/offer-terms-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/offer-terms-320.webp" srcset="/IMAGES/proof/fast/offer-terms-160.webp 160w, /IMAGES/proof/fast/offer-terms-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="(max-width:800px) 79px, 111px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="(max-width:800px) 79px, 111px" width="320" height="692" alt="" decoding="async"></picture></span><span class="mq-it lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" decoding="async"></picture></span><span class="mq-it lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-160.avif 160w, /IMAGES/proof/fast/review-spotify-2-320.avif 320w" sizes="(max-width:800px) 145px, 204px"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" srcset="/IMAGES/proof/fast/review-spotify-2-160.webp 160w, /IMAGES/proof/fast/review-spotify-2-320.webp 320w" sizes="(max-width:800px) 145px, 204px" width="320" height="376" alt="" decoding="async"></picture></span><span class="mq-it lq6" style="--ar:320/385"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-160.avif 160w, /IMAGES/proof/fast/review-spotify-5-320.avif 320w" sizes="(max-width:800px) 141px, 199px"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" srcset="/IMAGES/proof/fast/review-spotify-5-160.webp 160w, /IMAGES/proof/fast/review-spotify-5-320.webp 320w" sizes="(max-width:800px) 141px, 199px" width="320" height="385" alt="" decoding="async"></picture></span><span class="mq-it lq8" style="--ar:320/460"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-160.avif 160w, /IMAGES/proof/fast/review-netflix-1-320.avif 320w" sizes="(max-width:800px) 118px, 167px"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" srcset="/IMAGES/proof/fast/review-netflix-1-160.webp 160w, /IMAGES/proof/fast/review-netflix-1-320.webp 320w" sizes="(max-width:800px) 118px, 167px" width="320" height="460" alt="" decoding="async"></picture></span><span class="mq-it lq10" style="--ar:320/377"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-160.avif 160w, /IMAGES/proof/fast/review-netflix-2-320.avif 320w" sizes="(max-width:800px) 144px, 204px"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" srcset="/IMAGES/proof/fast/review-netflix-2-160.webp 160w, /IMAGES/proof/fast/review-netflix-2-320.webp 320w" sizes="(max-width:800px) 144px, 204px" width="320" height="377" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq12" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-160.avif 160w, /IMAGES/proof/fast/case-fb-after-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" srcset="/IMAGES/proof/fast/case-fb-after-160.webp 160w, /IMAGES/proof/fast/case-fb-after-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq14" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-payment-receipt-160.avif 160w, /IMAGES/proof/fast/case-payment-receipt-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-payment-receipt-320.webp" srcset="/IMAGES/proof/fast/case-payment-receipt-160.webp 160w, /IMAGES/proof/fast/case-payment-receipt-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq16" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-terms-160.avif 160w, /IMAGES/proof/fast/offer-terms-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/offer-terms-320.webp" srcset="/IMAGES/proof/fast/offer-terms-160.webp 160w, /IMAGES/proof/fast/offer-terms-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span></div></div><div class="mq-row mq-row--rev" style="--n:9"><div class="mq-track"><span class="mq-it lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="(max-width:800px) 79px, 112px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="(max-width:800px) 79px, 112px" width="320" height="686" alt="" decoding="async"></picture></span><span class="mq-it lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-160.avif 160w, /IMAGES/proof/fast/review-spotify-4-320.avif 320w" sizes="(max-width:800px) 166px, 234px"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" srcset="/IMAGES/proof/fast/review-spotify-4-160.webp 160w, /IMAGES/proof/fast/review-spotify-4-320.webp 320w" sizes="(max-width:800px) 166px, 234px" width="320" height="328" alt="" decoding="async"></picture></span><span class="mq-it lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-160.avif 160w, /IMAGES/proof/fast/review-spotify-1-320.avif 320w" sizes="(max-width:800px) 134px, 189px"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" srcset="/IMAGES/proof/fast/review-spotify-1-160.webp 160w, /IMAGES/proof/fast/review-spotify-1-320.webp 320w" sizes="(max-width:800px) 134px, 189px" width="320" height="407" alt="" decoding="async"></picture></span><span class="mq-it lq7" style="--ar:320/327"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-160.avif 160w, /IMAGES/proof/fast/review-spotify-3-320.avif 320w" sizes="(max-width:800px) 166px, 235px"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" srcset="/IMAGES/proof/fast/review-spotify-3-160.webp 160w, /IMAGES/proof/fast/review-spotify-3-320.webp 320w" sizes="(max-width:800px) 166px, 235px" width="320" height="327" alt="" decoding="async"></picture></span><span class="mq-it lq9" style="--ar:320/442"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-160.avif 160w, /IMAGES/proof/fast/review-netflix-3-320.avif 320w" sizes="(max-width:800px) 123px, 174px"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" srcset="/IMAGES/proof/fast/review-netflix-3-160.webp 160w, /IMAGES/proof/fast/review-netflix-3-320.webp 320w" sizes="(max-width:800px) 123px, 174px" width="320" height="442" alt="" decoding="async"></picture></span><span class="mq-it lq11" style="--ar:320/417"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-160.avif 160w, /IMAGES/proof/fast/review-netflix-4-320.avif 320w" sizes="(max-width:800px) 130px, 184px"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" srcset="/IMAGES/proof/fast/review-netflix-4-160.webp 160w, /IMAGES/proof/fast/review-netflix-4-320.webp 320w" sizes="(max-width:800px) 130px, 184px" width="320" height="417" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq13" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-160.avif 160w, /IMAGES/proof/fast/case-progress-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-progress-320.webp" srcset="/IMAGES/proof/fast/case-progress-160.webp 160w, /IMAGES/proof/fast/case-progress-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq15" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-before-160.avif 160w, /IMAGES/proof/fast/case-fb-before-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-fb-before-320.webp" srcset="/IMAGES/proof/fast/case-fb-before-160.webp 160w, /IMAGES/proof/fast/case-fb-before-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq17" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-quote-160.avif 160w, /IMAGES/proof/fast/offer-quote-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/offer-quote-320.webp" srcset="/IMAGES/proof/fast/offer-quote-160.webp 160w, /IMAGES/proof/fast/offer-quote-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="(max-width:800px) 79px, 112px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="(max-width:800px) 79px, 112px" width="320" height="686" alt="" decoding="async"></picture></span><span class="mq-it lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-160.avif 160w, /IMAGES/proof/fast/review-spotify-4-320.avif 320w" sizes="(max-width:800px) 166px, 234px"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" srcset="/IMAGES/proof/fast/review-spotify-4-160.webp 160w, /IMAGES/proof/fast/review-spotify-4-320.webp 320w" sizes="(max-width:800px) 166px, 234px" width="320" height="328" alt="" decoding="async"></picture></span><span class="mq-it lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-160.avif 160w, /IMAGES/proof/fast/review-spotify-1-320.avif 320w" sizes="(max-width:800px) 134px, 189px"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" srcset="/IMAGES/proof/fast/review-spotify-1-160.webp 160w, /IMAGES/proof/fast/review-spotify-1-320.webp 320w" sizes="(max-width:800px) 134px, 189px" width="320" height="407" alt="" decoding="async"></picture></span><span class="mq-it lq7" style="--ar:320/327"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-160.avif 160w, /IMAGES/proof/fast/review-spotify-3-320.avif 320w" sizes="(max-width:800px) 166px, 235px"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" srcset="/IMAGES/proof/fast/review-spotify-3-160.webp 160w, /IMAGES/proof/fast/review-spotify-3-320.webp 320w" sizes="(max-width:800px) 166px, 235px" width="320" height="327" alt="" decoding="async"></picture></span><span class="mq-it lq9" style="--ar:320/442"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-160.avif 160w, /IMAGES/proof/fast/review-netflix-3-320.avif 320w" sizes="(max-width:800px) 123px, 174px"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" srcset="/IMAGES/proof/fast/review-netflix-3-160.webp 160w, /IMAGES/proof/fast/review-netflix-3-320.webp 320w" sizes="(max-width:800px) 123px, 174px" width="320" height="442" alt="" decoding="async"></picture></span><span class="mq-it lq11" style="--ar:320/417"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-160.avif 160w, /IMAGES/proof/fast/review-netflix-4-320.avif 320w" sizes="(max-width:800px) 130px, 184px"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" srcset="/IMAGES/proof/fast/review-netflix-4-160.webp 160w, /IMAGES/proof/fast/review-netflix-4-320.webp 320w" sizes="(max-width:800px) 130px, 184px" width="320" height="417" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq13" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-160.avif 160w, /IMAGES/proof/fast/case-progress-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-progress-320.webp" srcset="/IMAGES/proof/fast/case-progress-160.webp 160w, /IMAGES/proof/fast/case-progress-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq15" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-before-160.avif 160w, /IMAGES/proof/fast/case-fb-before-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/case-fb-before-320.webp" srcset="/IMAGES/proof/fast/case-fb-before-160.webp 160w, /IMAGES/proof/fast/case-fb-before-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="mq-it lq17" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-quote-160.avif 160w, /IMAGES/proof/fast/offer-quote-320.avif 320w" sizes="(max-width:800px) 78px, 111px"><img src="/IMAGES/proof/fast/offer-quote-320.webp" srcset="/IMAGES/proof/fast/offer-quote-160.webp 160w, /IMAGES/proof/fast/offer-quote-320.webp 320w" sizes="(max-width:800px) 78px, 111px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span></div></div></div>
   </section>
 
   <section class="stats" aria-label="97 World in numbers">
@@ -385,7 +516,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">I love the service, and it has made life easier for me.</span>
           <span class="q-foot">
-            <span class="q-thumb lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-320.avif"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" width="320" height="328" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-160.avif 160w, /IMAGES/proof/fast/review-spotify-4-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" srcset="/IMAGES/proof/fast/review-spotify-4-160.webp 160w, /IMAGES/proof/fast/review-spotify-4-320.webp 320w" sizes="40px" width="320" height="328" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Spotify Premium client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -393,7 +524,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">Best service ever</span>
           <span class="q-foot">
-            <span class="q-thumb lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-320.avif"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" width="320" height="376" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-160.avif 160w, /IMAGES/proof/fast/review-spotify-2-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" srcset="/IMAGES/proof/fast/review-spotify-2-160.webp 160w, /IMAGES/proof/fast/review-spotify-2-320.webp 320w" sizes="40px" width="320" height="376" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Spotify Premium client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -401,7 +532,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">Very good service</span>
           <span class="q-foot">
-            <span class="q-thumb lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-320.avif"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" width="320" height="407" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-160.avif 160w, /IMAGES/proof/fast/review-spotify-1-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" srcset="/IMAGES/proof/fast/review-spotify-1-160.webp 160w, /IMAGES/proof/fast/review-spotify-1-320.webp 320w" sizes="40px" width="320" height="407" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Spotify Premium client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -409,7 +540,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">The prices and customer service is good so I love it</span>
           <span class="q-foot">
-            <span class="q-thumb lq6" style="--ar:320/385"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-320.avif"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" width="320" height="385" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq6" style="--ar:320/385"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-160.avif 160w, /IMAGES/proof/fast/review-spotify-5-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" srcset="/IMAGES/proof/fast/review-spotify-5-160.webp 160w, /IMAGES/proof/fast/review-spotify-5-320.webp 320w" sizes="40px" width="320" height="385" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Spotify Premium client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -417,7 +548,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">The customer service is really good</span>
           <span class="q-foot">
-            <span class="q-thumb lq7" style="--ar:320/327"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-320.avif"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" width="320" height="327" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq7" style="--ar:320/327"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-160.avif 160w, /IMAGES/proof/fast/review-spotify-3-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" srcset="/IMAGES/proof/fast/review-spotify-3-160.webp 160w, /IMAGES/proof/fast/review-spotify-3-320.webp 320w" sizes="40px" width="320" height="327" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Spotify Premium client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -425,7 +556,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">As my husband comment, its very good</span>
           <span class="q-foot">
-            <span class="q-thumb lq8" style="--ar:320/460"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-320.avif"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" width="320" height="460" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq8" style="--ar:320/460"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-160.avif 160w, /IMAGES/proof/fast/review-netflix-1-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" srcset="/IMAGES/proof/fast/review-netflix-1-160.webp 160w, /IMAGES/proof/fast/review-netflix-1-320.webp 320w" sizes="40px" width="320" height="460" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Netflix client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -433,7 +564,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">It&#x27;s perfect</span>
           <span class="q-foot">
-            <span class="q-thumb lq9" style="--ar:320/442"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-320.avif"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" width="320" height="442" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq9" style="--ar:320/442"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-160.avif 160w, /IMAGES/proof/fast/review-netflix-3-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" srcset="/IMAGES/proof/fast/review-netflix-3-160.webp 160w, /IMAGES/proof/fast/review-netflix-3-320.webp 320w" sizes="40px" width="320" height="442" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Netflix client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -441,7 +572,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">It&#x27;s actually great</span>
           <span class="q-foot">
-            <span class="q-thumb lq10" style="--ar:320/377"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-320.avif"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" width="320" height="377" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq10" style="--ar:320/377"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-160.avif 160w, /IMAGES/proof/fast/review-netflix-2-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" srcset="/IMAGES/proof/fast/review-netflix-2-160.webp 160w, /IMAGES/proof/fast/review-netflix-2-320.webp 320w" sizes="40px" width="320" height="377" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Netflix client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -449,7 +580,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           <span class="q-mark" aria-hidden="true">“</span>
           <span class="q-text">It had been okay so far</span>
           <span class="q-foot">
-            <span class="q-thumb lq11" style="--ar:320/417"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-320.avif"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" width="320" height="417" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="q-thumb lq11" style="--ar:320/417"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-160.avif 160w, /IMAGES/proof/fast/review-netflix-4-320.avif 320w" sizes="40px"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" srcset="/IMAGES/proof/fast/review-netflix-4-160.webp 160w, /IMAGES/proof/fast/review-netflix-4-320.webp 320w" sizes="40px" width="320" height="417" alt="" loading="lazy" decoding="async"></picture></span>
             <span><b>Netflix client</b><span>Tap to see the chat</span></span>
           </span>
         </button></li>
@@ -473,7 +604,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
       <ol class="strip" id="latestStrip" data-stagger data-group="latest">
         <li><button type="button" class="shot m-press" data-i="0">
             <span class="frame lq0" style="--ar:320/692">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-320.avif"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" width="320" height="692" alt="WhatsApp chat: 97 World sets up a Netflix profile, sends the PIN, the client confirms it&#x27;s on. Client name, PIN and payment numbers painted over." fetchpriority="high" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="692" alt="WhatsApp chat: 97 World sets up a Netflix profile, sends the PIN, the client confirms it&#x27;s on. Client name, PIN and payment numbers painted over." decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -486,7 +617,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li><button type="button" class="shot m-press" data-i="1">
             <span class="frame lq1" style="--ar:320/686">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-320.avif"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" width="320" height="686" alt="WhatsApp chat: 97 World lists Netflix plans; the client says they had been struggling with Netflix. Number and payment details painted over." fetchpriority="high" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="686" alt="WhatsApp chat: 97 World lists Netflix plans; the client says they had been struggling with Netflix. Number and payment details painted over." decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -499,7 +630,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li><button type="button" class="shot m-press" data-i="2">
             <span class="frame lq2" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-320.avif"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" width="320" height="693" alt="WhatsApp chat: 97 World tells a client their Instagram order starts in 10 minutes, then shares their profile. Number, profile and suggested accounts painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="WhatsApp chat: 97 World tells a client their Instagram order starts in 10 minutes, then shares their profile. Number, profile and suggested accounts painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -512,7 +643,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li><button type="button" class="shot m-press" data-i="3">
             <span class="frame lq3" style="--ar:320/328">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-320.avif"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" width="320" height="328" alt="WhatsApp chat: asked for feedback on Spotify Premium, a client replies they love the service and it made life easier. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-160.avif 160w, /IMAGES/proof/fast/review-spotify-4-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" srcset="/IMAGES/proof/fast/review-spotify-4-160.webp 160w, /IMAGES/proof/fast/review-spotify-4-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="328" alt="WhatsApp chat: asked for feedback on Spotify Premium, a client replies they love the service and it made life easier. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -525,7 +656,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li><button type="button" class="shot m-press" data-i="4">
             <span class="frame lq4" style="--ar:320/376">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-320.avif"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" width="320" height="376" alt="WhatsApp chat: a Spotify Premium client replies Best service ever, convenient to pay for 6 months. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-160.avif 160w, /IMAGES/proof/fast/review-spotify-2-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" srcset="/IMAGES/proof/fast/review-spotify-2-160.webp 160w, /IMAGES/proof/fast/review-spotify-2-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="376" alt="WhatsApp chat: a Spotify Premium client replies Best service ever, convenient to pay for 6 months. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -538,7 +669,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li><button type="button" class="shot m-press" data-i="5">
             <span class="frame lq5" style="--ar:320/407">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-320.avif"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" width="320" height="407" alt="WhatsApp chat: a Spotify Premium client says it&#x27;s a good service for people without credit or debit cards, very good service. Name painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-160.avif 160w, /IMAGES/proof/fast/review-spotify-1-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" srcset="/IMAGES/proof/fast/review-spotify-1-160.webp 160w, /IMAGES/proof/fast/review-spotify-1-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="407" alt="WhatsApp chat: a Spotify Premium client says it&#x27;s a good service for people without credit or debit cards, very good service. Name painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -551,7 +682,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li><button type="button" class="shot m-press" data-i="6">
             <span class="frame lq6" style="--ar:320/385">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-320.avif"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" width="320" height="385" alt="WhatsApp chat: a Spotify Premium client says the prices and customer service are good. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-160.avif 160w, /IMAGES/proof/fast/review-spotify-5-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" srcset="/IMAGES/proof/fast/review-spotify-5-160.webp 160w, /IMAGES/proof/fast/review-spotify-5-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="385" alt="WhatsApp chat: a Spotify Premium client says the prices and customer service are good. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -564,7 +695,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li><button type="button" class="shot m-press" data-i="7">
             <span class="frame lq7" style="--ar:320/327">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-320.avif"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" width="320" height="327" alt="WhatsApp chat: a Spotify Premium client replies the customer service is really good. Name painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-160.avif 160w, /IMAGES/proof/fast/review-spotify-3-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" srcset="/IMAGES/proof/fast/review-spotify-3-160.webp 160w, /IMAGES/proof/fast/review-spotify-3-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="327" alt="WhatsApp chat: a Spotify Premium client replies the customer service is really good. Name painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -588,7 +719,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
       </div>
       <div class="svc-grid" data-stagger>
         <article class="svc m-lift">
-          <div class="fan" aria-hidden="true"><span class="fan-it lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-320.avif"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq12" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-320.avif"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq13" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-320.avif"><img src="/IMAGES/proof/fast/case-progress-320.webp" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span></div>
+          <div class="fan" aria-hidden="true"><span class="fan-it lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="102px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="102px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq12" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-160.avif 160w, /IMAGES/proof/fast/case-fb-after-320.avif 320w" sizes="102px"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" srcset="/IMAGES/proof/fast/case-fb-after-160.webp 160w, /IMAGES/proof/fast/case-fb-after-320.webp 320w" sizes="102px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq13" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-160.avif 160w, /IMAGES/proof/fast/case-progress-320.avif 320w" sizes="102px"><img src="/IMAGES/proof/fast/case-progress-320.webp" srcset="/IMAGES/proof/fast/case-progress-160.webp 160w, /IMAGES/proof/fast/case-progress-320.webp 320w" sizes="102px" width="320" height="693" alt="" loading="lazy" decoding="async"></picture></span></div>
           <div class="svc-body">
             <span class="svc-ic"><svg class="ic"><use href="#i-users"/></svg></span>
             <h3>Followers &amp; growth</h3>
@@ -601,7 +732,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </div>
         </article>
         <article class="svc m-lift">
-          <div class="fan" aria-hidden="true"><span class="fan-it lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-320.avif"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" width="320" height="692" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-320.avif"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" width="320" height="686" alt="" loading="lazy" decoding="async"></picture></span></div>
+          <div class="fan" aria-hidden="true"><span class="fan-it lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="102px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="102px" width="320" height="692" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="103px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="103px" width="320" height="686" alt="" loading="lazy" decoding="async"></picture></span></div>
           <div class="svc-body">
             <span class="svc-ic"><svg class="ic"><use href="#i-play"/></svg></span>
             <h3>Subscriptions &amp; tools</h3>
@@ -614,7 +745,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </div>
         </article>
         <article class="svc m-lift">
-          <div class="fan" aria-hidden="true"><span class="fan-it lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-320.avif"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" width="320" height="328" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-320.avif"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" width="320" height="376" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-320.avif"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" width="320" height="407" alt="" loading="lazy" decoding="async"></picture></span></div>
+          <div class="fan" aria-hidden="true"><span class="fan-it lq3" style="--ar:320/328"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-160.avif 160w, /IMAGES/proof/fast/review-spotify-4-320.avif 320w" sizes="215px"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" srcset="/IMAGES/proof/fast/review-spotify-4-160.webp 160w, /IMAGES/proof/fast/review-spotify-4-320.webp 320w" sizes="215px" width="320" height="328" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq4" style="--ar:320/376"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-160.avif 160w, /IMAGES/proof/fast/review-spotify-2-320.avif 320w" sizes="187px"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" srcset="/IMAGES/proof/fast/review-spotify-2-160.webp 160w, /IMAGES/proof/fast/review-spotify-2-320.webp 320w" sizes="187px" width="320" height="376" alt="" loading="lazy" decoding="async"></picture></span><span class="fan-it lq5" style="--ar:320/407"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-160.avif 160w, /IMAGES/proof/fast/review-spotify-1-320.avif 320w" sizes="173px"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" srcset="/IMAGES/proof/fast/review-spotify-1-160.webp 160w, /IMAGES/proof/fast/review-spotify-1-320.webp 320w" sizes="173px" width="320" height="407" alt="" loading="lazy" decoding="async"></picture></span></div>
           <div class="svc-body">
             <span class="svc-ic"><svg class="ic"><use href="#i-chat"/></svg></span>
             <h3>What clients say</h3>
@@ -642,7 +773,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
       <ul class="wall" id="wallList" data-group="wall">
         <li data-s="subscriptions"><button type="button" class="shot m-press" data-i="0">
             <span class="frame lq0" style="--ar:320/692">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-320.avif"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" width="320" height="692" alt="WhatsApp chat: 97 World sets up a Netflix profile, sends the PIN, the client confirms it&#x27;s on. Client name, PIN and payment numbers painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="692" alt="WhatsApp chat: 97 World sets up a Netflix profile, sends the PIN, the client confirms it&#x27;s on. Client name, PIN and payment numbers painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -655,7 +786,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="subscriptions"><button type="button" class="shot m-press" data-i="1">
             <span class="frame lq1" style="--ar:320/686">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-320.avif"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" width="320" height="686" alt="WhatsApp chat: 97 World lists Netflix plans; the client says they had been struggling with Netflix. Number and payment details painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="686" alt="WhatsApp chat: 97 World lists Netflix plans; the client says they had been struggling with Netflix. Number and payment details painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -668,7 +799,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="followers"><button type="button" class="shot m-press" data-i="2">
             <span class="frame lq2" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-320.avif"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" width="320" height="693" alt="WhatsApp chat: 97 World tells a client their Instagram order starts in 10 minutes, then shares their profile. Number, profile and suggested accounts painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="WhatsApp chat: 97 World tells a client their Instagram order starts in 10 minutes, then shares their profile. Number, profile and suggested accounts painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -681,7 +812,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="3">
             <span class="frame lq3" style="--ar:320/328">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-320.avif"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" width="320" height="328" alt="WhatsApp chat: asked for feedback on Spotify Premium, a client replies they love the service and it made life easier. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-4-160.avif 160w, /IMAGES/proof/fast/review-spotify-4-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-4-320.webp" srcset="/IMAGES/proof/fast/review-spotify-4-160.webp 160w, /IMAGES/proof/fast/review-spotify-4-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="328" alt="WhatsApp chat: asked for feedback on Spotify Premium, a client replies they love the service and it made life easier. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -694,7 +825,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="4">
             <span class="frame lq4" style="--ar:320/376">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-320.avif"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" width="320" height="376" alt="WhatsApp chat: a Spotify Premium client replies Best service ever, convenient to pay for 6 months. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-2-160.avif 160w, /IMAGES/proof/fast/review-spotify-2-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-2-320.webp" srcset="/IMAGES/proof/fast/review-spotify-2-160.webp 160w, /IMAGES/proof/fast/review-spotify-2-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="376" alt="WhatsApp chat: a Spotify Premium client replies Best service ever, convenient to pay for 6 months. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -707,7 +838,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="5">
             <span class="frame lq5" style="--ar:320/407">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-320.avif"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" width="320" height="407" alt="WhatsApp chat: a Spotify Premium client says it&#x27;s a good service for people without credit or debit cards, very good service. Name painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-1-160.avif 160w, /IMAGES/proof/fast/review-spotify-1-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-1-320.webp" srcset="/IMAGES/proof/fast/review-spotify-1-160.webp 160w, /IMAGES/proof/fast/review-spotify-1-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="407" alt="WhatsApp chat: a Spotify Premium client says it&#x27;s a good service for people without credit or debit cards, very good service. Name painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -720,7 +851,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="6">
             <span class="frame lq6" style="--ar:320/385">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-320.avif"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" width="320" height="385" alt="WhatsApp chat: a Spotify Premium client says the prices and customer service are good. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-5-160.avif 160w, /IMAGES/proof/fast/review-spotify-5-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-5-320.webp" srcset="/IMAGES/proof/fast/review-spotify-5-160.webp 160w, /IMAGES/proof/fast/review-spotify-5-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="385" alt="WhatsApp chat: a Spotify Premium client says the prices and customer service are good. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -733,7 +864,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="7">
             <span class="frame lq7" style="--ar:320/327">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-320.avif"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" width="320" height="327" alt="WhatsApp chat: a Spotify Premium client replies the customer service is really good. Name painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-spotify-3-160.avif 160w, /IMAGES/proof/fast/review-spotify-3-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-spotify-3-320.webp" srcset="/IMAGES/proof/fast/review-spotify-3-160.webp 160w, /IMAGES/proof/fast/review-spotify-3-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="327" alt="WhatsApp chat: a Spotify Premium client replies the customer service is really good. Name painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -746,7 +877,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="8">
             <span class="frame lq8" style="--ar:320/460">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-320.avif"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" width="320" height="460" alt="WhatsApp chat: asked about the Netflix service, a client replies as my husband comment its very good. Name painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-1-160.avif 160w, /IMAGES/proof/fast/review-netflix-1-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-netflix-1-320.webp" srcset="/IMAGES/proof/fast/review-netflix-1-160.webp 160w, /IMAGES/proof/fast/review-netflix-1-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="460" alt="WhatsApp chat: asked about the Netflix service, a client replies as my husband comment its very good. Name painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -759,7 +890,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="9">
             <span class="frame lq9" style="--ar:320/442">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-320.avif"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" width="320" height="442" alt="WhatsApp chat: a Netflix client replies It&#x27;s perfect. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-3-160.avif 160w, /IMAGES/proof/fast/review-netflix-3-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-netflix-3-320.webp" srcset="/IMAGES/proof/fast/review-netflix-3-160.webp 160w, /IMAGES/proof/fast/review-netflix-3-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="442" alt="WhatsApp chat: a Netflix client replies It&#x27;s perfect. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -772,7 +903,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="10">
             <span class="frame lq10" style="--ar:320/377">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-320.avif"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" width="320" height="377" alt="WhatsApp chat: a Netflix client replies It&#x27;s actually great. Name and photo painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-2-160.avif 160w, /IMAGES/proof/fast/review-netflix-2-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-netflix-2-320.webp" srcset="/IMAGES/proof/fast/review-netflix-2-160.webp 160w, /IMAGES/proof/fast/review-netflix-2-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="377" alt="WhatsApp chat: a Netflix client replies It&#x27;s actually great. Name and photo painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -785,7 +916,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="messages"><button type="button" class="shot m-press" data-i="11">
             <span class="frame lq11" style="--ar:320/417">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-320.avif"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" width="320" height="417" alt="WhatsApp chat: a Netflix client says it had been okay so far but the device not in household message is a nagging problem; 97 World replies with help. Name painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/review-netflix-4-160.avif 160w, /IMAGES/proof/fast/review-netflix-4-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/review-netflix-4-320.webp" srcset="/IMAGES/proof/fast/review-netflix-4-160.webp 160w, /IMAGES/proof/fast/review-netflix-4-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="417" alt="WhatsApp chat: a Netflix client says it had been okay so far but the device not in household message is a nagging problem; 97 World replies with help. Name painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-12-04" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -798,7 +929,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="followers"><button type="button" class="shot m-press" data-i="12">
             <span class="frame lq12" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-320.avif"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" width="320" height="693" alt="The same Facebook profile now showing 13K followers. Name and photos painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-after-160.avif 160w, /IMAGES/proof/fast/case-fb-after-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/case-fb-after-320.webp" srcset="/IMAGES/proof/fast/case-fb-after-160.webp 160w, /IMAGES/proof/fast/case-fb-after-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="The same Facebook profile now showing 13K followers. Name and photos painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-11-17" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -811,7 +942,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="followers"><button type="button" class="shot m-press" data-i="13">
             <span class="frame lq13" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-320.avif"><img src="/IMAGES/proof/fast/case-progress-320.webp" width="320" height="693" alt="WhatsApp chat: 97 World sends the client&#x27;s profile at 13K followers with the message Boost nearly done." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-progress-160.avif 160w, /IMAGES/proof/fast/case-progress-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/case-progress-320.webp" srcset="/IMAGES/proof/fast/case-progress-160.webp 160w, /IMAGES/proof/fast/case-progress-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="WhatsApp chat: 97 World sends the client&#x27;s profile at 13K followers with the message Boost nearly done." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-11-17" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -824,7 +955,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="followers"><button type="button" class="shot m-press" data-i="14">
             <span class="frame lq14" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-payment-receipt-320.avif"><img src="/IMAGES/proof/fast/case-payment-receipt-320.webp" width="320" height="693" alt="WhatsApp chat: a mobile-money payment, then a 97 World receipt sent as a PDF. Amounts, names and numbers painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-payment-receipt-160.avif 160w, /IMAGES/proof/fast/case-payment-receipt-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/case-payment-receipt-320.webp" srcset="/IMAGES/proof/fast/case-payment-receipt-160.webp 160w, /IMAGES/proof/fast/case-payment-receipt-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="WhatsApp chat: a mobile-money payment, then a 97 World receipt sent as a PDF. Amounts, names and numbers painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-11-17" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -837,7 +968,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="followers"><button type="button" class="shot m-press" data-i="15">
             <span class="frame lq15" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-before-320.avif"><img src="/IMAGES/proof/fast/case-fb-before-320.webp" width="320" height="693" alt="Facebook profile screenshot showing 9.8K followers. Name and photos painted over." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/case-fb-before-160.avif 160w, /IMAGES/proof/fast/case-fb-before-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/case-fb-before-320.webp" srcset="/IMAGES/proof/fast/case-fb-before-160.webp 160w, /IMAGES/proof/fast/case-fb-before-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="Facebook profile screenshot showing 9.8K followers. Name and photos painted over." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-11-17" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -850,7 +981,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="followers"><button type="button" class="shot m-press" data-i="16">
             <span class="frame lq16" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-terms-320.avif"><img src="/IMAGES/proof/fast/offer-terms-320.webp" width="320" height="693" alt="WhatsApp chat: 97 World checks the client&#x27;s three accounts, then agrees half to start and half after completion." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-terms-160.avif 160w, /IMAGES/proof/fast/offer-terms-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/offer-terms-320.webp" srcset="/IMAGES/proof/fast/offer-terms-160.webp 160w, /IMAGES/proof/fast/offer-terms-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="WhatsApp chat: 97 World checks the client&#x27;s three accounts, then agrees half to start and half after completion." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-11-17" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -863,7 +994,7 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </button></li>
         <li data-s="followers"><button type="button" class="shot m-press" data-i="17">
             <span class="frame lq17" style="--ar:320/693">
-              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-quote-320.avif"><img src="/IMAGES/proof/fast/offer-quote-320.webp" width="320" height="693" alt="WhatsApp chat: 97 World sets out a followers offer and asks which platform the client wants." loading="lazy" decoding="async"></picture>
+              <picture><source type="image/avif" srcset="/IMAGES/proof/fast/offer-quote-160.avif 160w, /IMAGES/proof/fast/offer-quote-320.avif 320w" sizes="(max-width:639px) 46vw, 210px"><img src="/IMAGES/proof/fast/offer-quote-320.webp" srcset="/IMAGES/proof/fast/offer-quote-160.webp 160w, /IMAGES/proof/fast/offer-quote-320.webp 320w" sizes="(max-width:639px) 46vw, 210px" width="320" height="693" alt="WhatsApp chat: 97 World sets out a followers offer and asks which platform the client wants." loading="lazy" decoding="async"></picture>
               <span class="new" data-new="2026-11-17" hidden>New</span>
               <span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-zoom"/></svg></span>
             </span>
@@ -1168,7 +1299,21 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
     show(j, d);
   }
 
-  $$('.shot').forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
+  var warmed = {};
+  function warm(b) {
+    var s = FEED[+b.getAttribute('data-i')];
+    if (!s || warmed[s.slug]) return;
+    warmed[s.slug] = 1;
+    var p = new Image();
+    p.src = BASE + s.slug + '-720.' + (avifOK() ? 'avif' : 'webp');
+  }
+  // Same format the thumbnails came in: avif where the browser took avif.
+  function avifOK() { var t = document.querySelector('.frame img'); return !!(t && /\.avif/.test(t.currentSrc || '')); }
+  $$('.shot').forEach(function (b) {
+    b.addEventListener('click', function () { open(b); });
+    b.addEventListener('pointerenter', function () { warm(b); }, { passive: true });
+    b.addEventListener('touchstart', function () { warm(b); }, { passive: true });
+  });
   $('#pvX').addEventListener('click', close);
   $$('.round[data-dir]', pv).forEach(function (n) {
     n.addEventListener('click', function () { step(+n.getAttribute('data-dir')); });

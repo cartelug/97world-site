@@ -3,7 +3,7 @@
 
     python3 tools/proof/add-shot.py path/to/redacted.png my-slug
 
-Writes IMAGES/proof/fast/<slug>-320.{avif,webp} and -720.{avif,webp}.
+Writes IMAGES/proof/fast/<slug>-160, -320 and -720 .{avif,webp}.
 Redact FIRST (solid rectangles over names, photos, numbers, amounts,
 receipts, passwords, PINs), then run this. This script does not redact.
 Look at the output before you list it in manifest.json.
@@ -17,7 +17,7 @@ src, slug = sys.argv[1], sys.argv[2]
 root = os.path.join(os.path.dirname(__file__), '..', '..', 'IMAGES', 'proof', 'fast')
 os.makedirs(root, exist_ok=True)
 im = Image.open(src).convert('RGB')   # convert() drops EXIF/metadata
-for w, avif_q, webp_q in ((320, 38, 45), (720, 42, 52)):
+for w, avif_q, webp_q in ((160, 40, 50), (320, 38, 45), (720, 42, 52)):
     r = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     r.save(f'{root}/{slug}-{w}.avif', 'AVIF', quality=avif_q, speed=2)
     r.save(f'{root}/{slug}-{w}.webp', 'WEBP', quality=webp_q, method=6)
