@@ -23,7 +23,7 @@ OUT = os.path.join(ROOT, 'why-us', 'index.html')
 WA = 'https://wa.me/256762193386'
 WA_MSG = WA + '?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order.'
 VIP = 'https://www.facebook.com/share/1C9cjQCknW/?mibextid=wwXIfr'
-IG = 'https://www.instagram.com/the97world'
+IG = 'https://www.instagram.com/97dxd/'
 
 STAGES = {
     'process':  ('Order process', 'st--process'),
