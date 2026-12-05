@@ -13,7 +13,7 @@ body {
     margin: 0;
     background: var(--background);
     color: var(--ink);
-    font: 1rem/1.55 system-ui, sans-serif;
+    font: 1rem/1.55 'Figtree', system-ui, sans-serif;
 }
 .wrap { width: min(100% - 2rem, 64rem); margin-inline: auto; }
 h1, h2, h3, p { margin: 0; }

@@ -50,8 +50,8 @@
 
     --g-head-h: 58px;
 
-    --g-font-d: 'Cabinet Grotesk', 'Satoshi', system-ui, -apple-system, sans-serif;
-    --g-font-b: 'Satoshi', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --g-font-d: 'Figtree', system-ui, -apple-system, sans-serif;
+    --g-font-b: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 /* JS toggles visibility with the hidden attribute on elements whose class

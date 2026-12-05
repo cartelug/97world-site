@@ -159,9 +159,9 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .fw-tile.is-on img { filter: none; }
 
 /* Original type families, with reassurance close to the order decision. */
-body.growth { font-family: 'Satoshi', system-ui, sans-serif; }
+body.growth { font-family: 'Figtree', system-ui, sans-serif; }
 .growth h1, .growth h2, .growth h3, .growth .sum-total b {
-    font-family: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+    font-family: 'Figtree', system-ui, sans-serif;
 }
 .confidence-section { padding-top: 24px; }
 .confidence-card { display: flex; align-items: center; gap: 24px; padding: 22px; border: 1px solid var(--g-line-2); border-radius: 18px; background: var(--g-surface); }

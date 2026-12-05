@@ -8,11 +8,10 @@
     --clr-text: #ffffff;
     --clr-muted: #8a8a93;
     --clr-emerald: #00FFB2; 
-    /* Cabinet Grotesk is slightly condensed, so long headlines fit a 390px
-       screen without the words closing up on each other. Satoshi carries the
-       body and every price — its figures are the clearest of the pair. */
-    --font-display: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
-    --font-body: 'Satoshi', system-ui, -apple-system, sans-serif;
+    /* Figtree everywhere (assets/fonts.css, served from this site). One
+       variable file carries every weight, headlines and prices alike. */
+    --font-display: 'Figtree', system-ui, sans-serif;
+    --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
     --curve-smooth: cubic-bezier(0.16, 1, 0.3, 1);
     --curve-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }

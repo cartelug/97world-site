@@ -1,4 +1,4 @@
-:root { --bg:#090a0c; --surface:#111318; --surface2:#171a20; --line:rgba(255,255,255,.1); --text:#f7f7f5; --muted:#989ca5; --accent:#43f5a5; --brand:#43f5a5; --brand2:#16231e; --display:'Cabinet Grotesk',sans-serif; --body:'Satoshi',sans-serif; --ease:cubic-bezier(.22,.8,.2,1); }
+:root { --bg:#090a0c; --surface:#111318; --surface2:#171a20; --line:rgba(255,255,255,.1); --text:#f7f7f5; --muted:#989ca5; --accent:#43f5a5; --brand:#43f5a5; --brand2:#16231e; --display:'Figtree',sans-serif; --body:'Figtree',sans-serif; --ease:cubic-bezier(.22,.8,.2,1); }
 * { box-sizing:border-box; margin:0; padding:0; }
 html { color-scheme:dark; scroll-behavior:smooth; }
 body { min-height:100vh; overflow-x:hidden; background:var(--bg); color:var(--text); font-family:var(--body); -webkit-font-smoothing:antialiased; }
