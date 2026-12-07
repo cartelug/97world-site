@@ -44,7 +44,12 @@
             button.className = 'pay-opt m-press';
             button.dataset.network = network.id;
             button.setAttribute('aria-pressed', 'false');
-            button.textContent = network.label;
+            // The network's own mark leads each option (styles in growth.css).
+            var logo = document.createElement('span');
+            logo.className = 'pay-logo pay-logo--' + network.id;
+            logo.setAttribute('aria-hidden', 'true');
+            button.appendChild(logo);
+            button.appendChild(document.createTextNode(network.label));
             button.addEventListener('click', function () { select(network); });
             $('payMethods').appendChild(button);
         });

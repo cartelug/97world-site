@@ -299,8 +299,9 @@
      * the customer will type into their phone a minute from now. */
 
     function payMeta(label) {
-        if (/mtn/i.test(label)) return { icon: 'fas fa-mobile-screen-button', color: '#FFCC08' };
-        if (/airtel/i.test(label)) return { icon: 'fas fa-mobile-screen-button', color: '#ED1C24' };
+        // `logo` swaps the generic icon for the network's own mark (see .pay-logo).
+        if (/mtn/i.test(label)) return { icon: 'fas fa-mobile-screen-button', color: '#FFCC08', logo: 'mtn' };
+        if (/airtel/i.test(label)) return { icon: 'fas fa-mobile-screen-button', color: '#ED1C24', logo: 'airtel' };
         if (/agent/i.test(label)) return { icon: 'fas fa-handshake', color: null };
         if (/cash/i.test(label)) return { icon: 'fas fa-money-bill-wave', color: null };
         return { icon: 'fas fa-wallet', color: null };
@@ -364,7 +365,9 @@
                 var on = label === choice;
                 return '<button type="button" class="pay-opt m-press' + (on ? ' is-on' : '') + '"' +
                     ' data-pay="' + encodeURIComponent(label) + '" aria-pressed="' + on + '">' +
-                    '<i class="' + m.icon + ' pay-ic"' + (m.color ? ' style="color:' + m.color + '"' : '') + '></i>' +
+                    (m.logo
+                        ? '<span class="pay-logo pay-logo--' + m.logo + '" aria-hidden="true"></span>'
+                        : '<i class="' + m.icon + ' pay-ic"' + (m.color ? ' style="color:' + m.color + '"' : '') + '></i>') +
                     '<span class="pay-txt"><b>' + p.name + '</b>' +
                         (showCodes && p.code ? '<small>Code ' + p.code + '</small>' : '') + '</span>' +
                     '<span class="pay-tick"><i class="fas fa-check"></i></span>' +

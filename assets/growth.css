@@ -218,6 +218,17 @@ a { color: inherit; text-decoration: none; }
     transition: border-color var(--g-fast) var(--g-ease), background var(--g-fast) var(--g-ease);
 }
 .pay-opt .pay-ic { width: 18px; text-align: center; flex: none; color: var(--g-muted); font-size: 0.95rem; }
+/* The network's own mark. Both logo files carry a lot of empty margin, so each
+   chip crops to the mark with a background offset inside one 64x32 box. */
+.pay-logo {
+    flex: none; width: 64px; height: 32px; border-radius: 9px; background-color: #fff;
+    background-repeat: no-repeat; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    transition: transform var(--g-fast) var(--g-ease);
+}
+.pay-logo--mtn { background-image: url(/IMAGES/mtn.png); background-size: 54px auto; background-position: 5px -11.3px; }
+.pay-logo--airtel { background-image: url(/IMAGES/airtel.png); background-size: 67.6px auto; background-position: -1.8px -6.5px; }
+.pay-opt.is-on .pay-logo { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .pay-logo { transition: none; } .pay-opt.is-on .pay-logo { transform: none; } }
 .pay-txt { flex: 1; min-width: 0; }
 .pay-txt b { display: block; font-size: 0.9rem; font-weight: 750; }
 .pay-txt small { display: block; margin-top: 1px; font-size: 0.76rem; color: var(--g-muted); font-variant-numeric: tabular-nums; }
