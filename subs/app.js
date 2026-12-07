@@ -482,6 +482,10 @@
         openSheet('revSheet');
     }
 
+    // The order worker needs a name string on every order, but the customer
+    // doesn't have to give one: this stands in for it.
+    var NO_NAME = 'No name given';
+
     function buildMessage(name, phone) {
         var p = pending.p, t = pending.t, pr = pending.price;
         var reg = P.Region.data(region);
@@ -503,7 +507,9 @@
             if (pending.detail) lines.push('*' + p.needs.key + ':* ' + pending.detail);
             if (p.kind === 'digital') lines.push('', 'Please confirm stock and region.');
         }
-        lines.push('', '*Name:* ' + name, '*WhatsApp:* ' + phone);
+        // A name is optional; the stand-in below is never shown in the message.
+        if (name && name !== NO_NAME) lines.push('', '*Name:* ' + name, '*WhatsApp:* ' + phone);
+        else lines.push('', '*WhatsApp:* ' + phone);
         return lines.join('\n');
     }
 
@@ -513,7 +519,7 @@
         var name = $('revName').value.trim();
         var phoneRaw = $('revPhone').value.trim();
 
-        if (name.length < 2) { errEl.hidden = false; errEl.textContent = 'Please add your name.'; return; }
+        var sendName = name || NO_NAME;
         if (phoneRaw.replace(/\D/g, '').length < 8) {
             errEl.hidden = false; errEl.textContent = 'Add a WhatsApp number we can reach you on.'; return;
         }
@@ -522,7 +528,7 @@
         var phone = window.OrderKit ? window.OrderKit.phone(phoneRaw) : { clean: phoneRaw, sheet: "'" + phoneRaw };
         try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: name, phone: phoneRaw })); } catch (e) { /* private mode */ }
 
-        var message = buildMessage(name, phone.clean);
+        var message = buildMessage(sendName, phone.clean);
         var p = pending.p, t = pending.t, pr = pending.price;
         send.busy();
         setStep(2);
@@ -537,7 +543,7 @@
             whatsapp: WA,
             message: message,
             sheet: {
-                ClientName: name,
+                ClientName: sendName,
                 Number: phone.sheet,
                 Service: p.name + ' [' + pr.currency + ']',
                 Package: t.name + (pending.detail ? ' [' + pending.detail + ']' : '') + ' [Pay: ' + payment.value() + ']',
@@ -551,7 +557,7 @@
                     bundleId: null,
                     quantity: t.months || null,
                     link: pending.detail || p.name,
-                    name: name,
+                    name: sendName,
                     phone: phone.clean,
                     region: region,
                     referrer: 'Marketplace panel',

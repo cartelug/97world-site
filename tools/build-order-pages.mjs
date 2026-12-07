@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ASSET_VERSION = '20260909-qc1';
+const ASSET_VERSION = '20261207-name-optional';
 
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzsER7toUR8OwPWPic7Oqbbjz-ew2pR_HJ4Um3V9o6eVmlf730ibwF7ELv6GCekmgl2aA/exec';
 const WHATSAPP = '256762193386';
@@ -516,7 +516,7 @@ ${p.targetLabel ? `                <div class="field">
                 <div class="field">
                     <div class="field-box">
                         <i class="fas fa-user"></i>
-                        <input type="text" id="client-name" placeholder="Your full name" autocomplete="name" spellcheck="false">
+                        <input type="text" id="client-name" placeholder="Your name (optional)" autocomplete="name" spellcheck="false">
                     </div>
                     <p class="field-err"><i class="fas fa-circle-exclamation"></i><span>Please enter your name</span></p>
                 </div>
@@ -613,7 +613,7 @@ ${p.extraOptions.map((o) => `                        <option value="${o}">${o}</
     <script src="/assets/pricing.js"></script>
     <script src="/assets/motion.js" defer></script>
     <script src="/assets/order.js"></script>
-    <script src="/assets/wizard.js?v=${p.paymentOptions ? '20261204-website-payment' : ASSET_VERSION}"></script>
+    <script src="/assets/wizard.js?v=${ASSET_VERSION}"></script>
     <script src="script.js"></script>
 <script src="/assets/preloader.js" defer></script>
 </body>

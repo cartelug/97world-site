@@ -596,8 +596,9 @@
     }
 
     function updateDetailsHint() {
-        var ready = $('revName').value.trim().length >= 2 &&
-            /^(?:\D*\d){8,15}\D*$/.test($('revPhone').value) &&
+        // A name is welcome but never required: only the number and, for
+        // bundles, the handle stand between a customer and the order button.
+        var ready = !!pending && /^(?:\D*\d){8,15}\D*$/.test($('revPhone').value) &&
             (pending.kind !== 'bundle' || $('revAccount').value.trim());
         $('revDetailsHint').textContent = ready
             ? (reviewOnline ? 'Your details are ready. Continue to get your order number and payment options.'
@@ -631,6 +632,10 @@
 
     /** The WhatsApp message, built from whichever kind of order is pending —
      *  the two flows share every line except how the package itself reads. */
+    // The order worker needs a name string on every order, but the customer
+    // doesn't have to give one: this stands in, and is left out of messages.
+    var NO_NAME = 'No name given';
+
     function buildMessage(name, phone) {
         var reg = P.Region.data(pending.region);
         var lines = ['*NEW 97 GROWTH ORDER [' + reg.name.toUpperCase() + ']*', ''];
@@ -654,7 +659,7 @@
         lines.push('*Balance on delivery:* ' + P.money(pending.balance, pending.currency));
         if (payment.value()) lines.push('*Payment method:* ' + payment.value());
         lines.push('');
-        lines.push('*Name:* ' + name);
+        if (name && name !== NO_NAME) lines.push('*Name:* ' + name);
         lines.push('*WhatsApp:* ' + phone);
         return lines.join('\n');
     }
@@ -679,7 +684,7 @@
         var name = $('revName').value.trim();
         var phoneRaw = $('revPhone').value.trim();
 
-        if (name.length < 2) { errEl.hidden = false; errEl.textContent = 'Please add your name.'; return; }
+        var sendName = name || NO_NAME;
         var digits = phoneRaw.replace(/\D/g, '');
         if (digits.length < 8 || digits.length > 15) {
             errEl.hidden = false;
@@ -706,7 +711,7 @@
             bundleId: isBundle ? b.id : null,
             quantity: isBundle ? null : pending.r.qty,
             link: pending.account,
-            name: name,
+            name: sendName,
             phone: phone.clean,
             region: pending.region,
             referrer: source,
@@ -724,7 +729,7 @@
             return;
         }
 
-        var message = buildMessage(name, phone.clean);
+        var message = buildMessage(sendName, phone.clean);
 
         send.busy();
         setStep(2);
@@ -735,7 +740,7 @@
                 whatsapp: WA,
                 message: message,
                 sheet: {
-                    ClientName: name,
+                    ClientName: sendName,
                     Number: phone.sheet,
                     Service: '97 Growth [' + pending.currency + ']',
                     Package: isBundle

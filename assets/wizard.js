@@ -22,6 +22,9 @@
 
         REGIONS: REGIONS,
 
+        // Stand-in sent when the customer leaves the optional name blank.
+        NO_NAME: 'No name given',
+
         cfg: null,
         state: {
             region: null,
@@ -397,11 +400,9 @@
                 }
             }
 
-            var name = Wizard.$('client-name').value.trim();
-            if (name.length < 2) {
-                OrderKit.fieldError('client-name', 'Please enter your name');
-                return null;
-            }
+            // The name is optional. The order worker still needs a string, so a
+            // blank one is sent as a stand-in and left out of the message.
+            var name = Wizard.$('client-name').value.trim() || Wizard.NO_NAME;
 
             var raw = Wizard.$('client-number').value.trim();
             if (raw.replace(/\D/g, '').length < 8) {
@@ -466,7 +467,7 @@
                 '*Price:* ' + total + '\n' +
                 splitLines +
                 '*Referrer:* ' + order.referrer + '\n\n' +
-                '*Name:* ' + order.name + '\n' +
+                (order.name !== Wizard.NO_NAME ? '*Name:* ' + order.name + '\n' : '') +
                 '*WhatsApp:* ' + order.phone.clean + '\n' +
                 (order.extra ? '*' + (Wizard.cfg.extraLabel || 'Choice') + ':* ' + order.extra + '\n' : '') +
                 (order.target ? '*' + (Wizard.cfg.targetLabel || 'Account') + ':* ' + order.target + '\n' : '') +
@@ -483,7 +484,7 @@
             var isFixedPlan = Wizard.cfg.platform === 'bundle' || Wizard.cfg.platform === 'website';
             var subKey = P.SUBSCRIPTIONS[Wizard.cfg.platform] ? Wizard.cfg.platform : null;
 
-            Wizard.saveProfile(order.name, order.rawPhone);
+            Wizard.saveProfile(order.name === Wizard.NO_NAME ? '' : order.name, order.rawPhone);
             Wizard.track('checkout_submit', {
                 planId: order.plan.id,
                 serviceId: isFixedPlan ? null : (subKey || Wizard.state.service || null),

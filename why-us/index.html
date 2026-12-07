@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
 <title>Why trust us | 97 World</title>
 <link rel="preload" href="/assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
@@ -427,9 +428,66 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
 @media (max-width:599px){.pv-stage > .round{display:none}}
 @media (min-width:600px){.pv-foot .round{display:none}}
 
+/* ---------------------------------------- touch, order, mobile --- */
+html{scroll-behavior:smooth}
+a,button{-webkit-tap-highlight-color:rgba(0,255,178,.16);touch-action:manipulation}
+h1,h2{text-wrap:balance}
+.lede,.sub,.ns,.close p{text-wrap:pretty}
+/* Notches and landscape: the content never slides under a cutout. */
+.wrap{padding-left:max(var(--gut),env(safe-area-inset-left));padding-right:max(var(--gut),env(safe-area-inset-right))}
+.wa-bar{padding-left:max(var(--gut),env(safe-area-inset-left));padding-right:max(var(--gut),env(safe-area-inset-right))}
+
+/* Every tap target is at least 44px, the size a thumb can hit without care. */
+.top-link{min-height:44px}
+.brand{min-height:44px}
+.top-link--wa{padding:0 16px;min-width:44px;justify-content:center}
+.top-link--order{color:var(--accent-ink);background:var(--accent);font-weight:800;padding:0 16px}
+.top-link--order:hover{color:var(--accent-ink)}
+.btn--sm{min-height:44px}
+.btn--lg{min-height:56px;font-size:16.5px;padding:0 26px}
+.chip{min-height:44px}
+.go-link{min-height:44px}
+.foot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}
+.foot{align-items:center}
+.skip:focus{min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:519px){.top-link--trust{display:none}}
+@media (max-width:359px){.top-link--wa .lbl{display:none}.top-link--wa{padding:0 13px}}
+@media (max-width:480px){
+  .hero{padding-top:30px}
+  .hero-row{gap:10px}
+  .hero-row .btn{flex:1 1 100%}
+  .top .wrap{gap:8px}
+  .close{padding:34px 14px;border-radius:22px}
+  .pick-a{padding:12px 14px}
+}
+
+/* The order lane: a one-line promise under the hero buttons, and the
+   three places an order can start, as big, plain targets. */
+.promise{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+.promise .ic{color:var(--accent)}
+.pick{display:grid;gap:10px;margin:26px 0 0;text-align:left}
+@media (min-width:700px){.pick{grid-template-columns:repeat(3,1fr)}}
+.pick-a{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 16px;border-radius:18px;text-decoration:none;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .26s,transform .16s var(--m-out,ease)}
+.pick-a:hover{box-shadow:inset 0 0 0 1px rgba(0,255,178,.45)}
+.pick-a:active{transform:scale(.985)}
+.pick-a .svc-ic{flex:none}
+.pick-a b{display:block;font-size:16px;line-height:1.25}
+.pick-a span span{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.pick-a .go{flex:none;margin-left:auto;width:18px;height:18px;color:var(--accent)}
+.close .hero-row{margin-top:22px}
+.ns-wa{margin-top:12px}
+
+/* Sticky bar: Order is the main button, WhatsApp the quick question. */
+.wa-bar .btn--icon{width:52px;padding:0}
+.wa-bar .btn--accent{flex:1;box-shadow:0 10px 30px -10px rgba(0,255,178,.55)}
+@media (min-width:520px){.wa-bar .btn--accent{flex:none;min-width:160px}}
+@media (max-width:379px){.wa-bar .btn{flex:none}.wa-bar .btn--accent{flex:1}}
+
 @keyframes mPop{from{opacity:0;transform:scale(.85)}}
 
 @media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .pick-a{transition:none!important}
   .mq-track{animation:none!important}
   .mq-row{overflow-x:auto;scrollbar-width:none}
   .pulse::after{animation:none!important;opacity:0}
@@ -472,8 +530,9 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
     <a class="brand" href="/"><img src="/IMAGES/logo.png" alt="" width="28" height="28">97 WORLD</a>
     <nav aria-label="Page">
       <a class="top-link top-link--hide" href="#wall">All screenshots</a>
-      <a class="top-link" href="/trust/">Trust Centre</a>
-      <a class="top-link top-link--wa m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> Chat</a>
+      <a class="top-link top-link--trust" href="/trust/">Trust Centre</a>
+      <a class="top-link top-link--order m-press" href="/growth/">Order</a>
+      <a class="top-link top-link--wa m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg><span class="lbl">Chat</span></a>
     </nav>
   </div>
 </header>
@@ -486,9 +545,10 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
       <h1 class="m-swap" style="animation-delay:60ms">Don't take our word. <em>Look at the work.</em></h1>
       <p class="lede m-swap" style="animation-delay:120ms">18 screenshots from real 97 World orders and chats, newest first. Names, photos, numbers and amounts are covered with solid blocks. Nothing else is changed.</p>
       <div class="hero-row m-swap" style="animation-delay:180ms">
-        <a class="btn btn--accent m-press" href="#latest">See the newest <svg class="ic"><use href="#i-down"/></svg></a>
-        <a class="btn btn--ghost m-press" href="https://www.facebook.com/share/1C9cjQCknW/?mibextid=wwXIfr" target="_blank" rel="noopener"><svg class="ic"><use href="#i-users"/></svg> Ask a past client</a>
+        <a class="btn btn--accent btn--lg m-press" href="/growth/">Order now <svg class="ic"><use href="#i-right"/></svg></a>
+        <a class="btn btn--ghost btn--lg m-press" href="#latest">See the proof <svg class="ic"><use href="#i-down"/></svg></a>
       </div>
+      <p class="promise m-swap" style="animation-delay:210ms"><svg class="ic"><use href="#i-shield"/></svg>You see the price first. Nothing is charged until we've agreed it with you.</p>
       <p class="fresh m-swap" style="animation-delay:240ms"><span class="pulse" aria-hidden="true"></span>Last added <b><time class="ago" style="display:inline;margin:0;font-size:inherit;color:inherit" datetime="2026-12-04" data-added="2026-12-04" data-bare>4 Dec 2026</time></b><span class="sep">·</span>18 screenshots<span class="sep">·</span>3 services</p>
       </div>
       <div class="hero-fan" aria-hidden="true"><span class="hf lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="185px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="185px" width="320" height="692" alt="" fetchpriority="high" decoding="async"></picture></span><span class="hf lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="187px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="187px" width="320" height="686" alt="" decoding="async"></picture></span><span class="hf lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="185px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="185px" width="320" height="693" alt="" decoding="async"></picture></span><span class="hf-tag"><span class="pulse"></span>Newest screenshot · <b><time datetime="2026-12-04" data-added="2026-12-04" data-bare>4 Dec 2026</time></b></span></div>
@@ -761,7 +821,8 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
           </div>
         </article>
       </div>
-      <p class="ns m-fade">No screenshots on this page yet for Websites &amp; systems, Fliers &amp; design and Business emails. We only show what we actually have, so those aren't padded out with stand-ins. <a href="https://wa.me/256762193386" target="_blank" rel="noopener">Ask us on WhatsApp</a> to see recent work.</p>
+      <p class="ns m-fade">No screenshots on this page yet for Websites &amp; systems, Fliers &amp; design and Business emails. We only show what we actually have, so those aren't padded out with stand-ins. Ask us on WhatsApp to see recent work.</p>
+      <a class="btn btn--wa btn--sm ns-wa m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27d%20like%20to%20see%20recent%20work%20for%20a%20website%2C%20design%20or%20business%20email." target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> Ask to see recent work</a>
     </div>
   </section>
 
@@ -1082,11 +1143,15 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
       </div>
 
       <div class="close m-up">
-        <h2>Seen enough? <em>Let's talk.</em></h2>
-        <p>Everything starts with a message, and nothing is charged until we've agreed it with you.</p>
+        <h2>Seen enough? <em>Order now.</em></h2>
+        <p>Pick what you need. You see the price first, and nothing is charged until we've agreed it with you.</p>
+        <div class="pick" data-stagger>
+          <a class="pick-a m-lift" href="/growth/"><span class="svc-ic"><svg class="ic"><use href="#i-users"/></svg></span><span><b>Followers &amp; growth</b><span>Pick a platform and an amount</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
+          <a class="pick-a m-lift" href="/subs/"><span class="svc-ic"><svg class="ic"><use href="#i-play"/></svg></span><span><b>Subscriptions &amp; tools</b><span>Apps, games and gift cards</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
+          <a class="pick-a m-lift" href="/business/"><span class="svc-ic"><svg class="ic"><use href="#i-globe"/></svg></span><span><b>Websites &amp; design</b><span>Website packages for your business</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
+        </div>
         <div class="hero-row">
-          <a class="btn btn--wa m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> Chat on WhatsApp</a>
-          <a class="btn btn--ghost m-press" href="/growth/">See prices</a>
+          <a class="btn btn--wa m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> Or chat on WhatsApp</a>
         </div>
       </div>
     </div>
@@ -1103,8 +1168,9 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
 
 <div class="wa-bar" id="waBar">
   <div class="wrap">
-    <p><b>Seen enough?</b>Ask us anything before you pay.</p>
-    <a class="btn btn--wa m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> Chat on WhatsApp</a>
+    <p><b>Ready when you are.</b>You see the price before you pay.</p>
+    <a class="btn btn--accent m-press" href="/growth/">Order now <svg class="ic"><use href="#i-right"/></svg></a>
+    <a class="btn btn--wa btn--icon m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg></a>
   </div>
 </div>
 
@@ -1229,12 +1295,16 @@ html.pv-lock .wa-bar{transform:translate3d(0,110%,0)}
   } catch (err) {}
 
   /* The WhatsApp bar slides up once the hero buttons scroll away. */
+  /* It steps aside while the hero buttons or the closing order section are
+     on screen, so there are never two order buttons stacked on each other. */
   var bar = $('#waBar');
   var heroRow = $('.hero .hero-row');
+  var closeBox = $('.close');
   if ('IntersectionObserver' in window && heroRow) {
-    new IntersectionObserver(function (es) {
-      bar.classList.toggle('is-in', !es[0].isIntersecting);
-    }).observe(heroRow);
+    var heroSeen = true, closeSeen = false;
+    var syncBar = function () { bar.classList.toggle('is-in', !heroSeen && !closeSeen); };
+    new IntersectionObserver(function (es) { heroSeen = es[0].isIntersecting; syncBar(); }).observe(heroRow);
+    if (closeBox) new IntersectionObserver(function (es) { closeSeen = es[0].isIntersecting; syncBar(); }).observe(closeBox);
   } else bar.classList.add('is-in');
 
   // Stop the drifting rows while they're off screen: no wasted frames
