@@ -482,6 +482,45 @@ h1,h2{text-wrap:balance}
 .wa-bar .btn--accent{flex:1;box-shadow:0 10px 30px -10px rgba(0,255,178,.55)}
 @media (min-width:520px){.wa-bar .btn--accent{flex:none;min-width:160px}}
 @media (max-width:379px){.wa-bar .btn{flex:none}.wa-bar .btn--accent{flex:1}}
+@media (max-width:479px){.wa-bar p{display:none}.wa-bar .btn--accent{flex:1}}
+
+/* ------------------------------------------ Mobile Money logos --- */
+/* The logo files carry a lot of empty margin, so each chip crops to the
+   mark itself with a background offset. --s scales a chip up or down. */
+.chip-pay{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 8px 22px -12px rgba(0,0,0,.8)}
+.pl{--s:1;display:block;background-repeat:no-repeat}
+.pl--mtn{width:calc(74px * var(--s));height:calc(40px * var(--s));background-image:url(/IMAGES/mtn.png);background-size:calc(83.3px * var(--s)) auto;background-position:calc(-4.7px * var(--s)) calc(-22px * var(--s))}
+.pl--airtel{width:calc(120px * var(--s));height:calc(41px * var(--s));background-image:url(/IMAGES/airtel.png);background-size:calc(156px * var(--s)) auto;background-position:calc(-18px * var(--s)) calc(-31.7px * var(--s))}
+.pl--sm{--s:.72}
+.hero-pay{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+.hero-pay .chip-pay{padding:6px 10px;border-radius:10px}
+.pay-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:22px 0 0;font-size:13.5px;color:var(--muted)}
+.pay-row .chip-pay{padding:7px 12px;border-radius:10px}
+
+/* ----------------------------------------------------- how it works --- */
+.steps{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+@media (min-width:700px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.steps{grid-template-columns:repeat(4,1fr)}}
+.steps li{position:relative;padding:20px 18px 20px;border-radius:20px;background:linear-gradient(180deg,var(--surface-2),var(--surface));box-shadow:inset 0 0 0 1px var(--line)}
+.step-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(0,255,178,.1);color:var(--accent);font-size:23px}
+.step-n{position:absolute;top:18px;right:18px;font:800 12.5px/1 var(--sans);letter-spacing:.14em;color:var(--muted)}
+.steps b{display:block;font-size:17.5px;line-height:1.25;margin-top:14px}
+.steps .d{display:block;color:#c4c4cb;font-size:14.5px;margin-top:6px}
+.steps .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.steps .chip-row .chip-pay{padding:6px 10px;border-radius:10px}
+
+.paybox{display:grid;gap:18px;margin-top:22px;padding:20px;border-radius:24px;background:radial-gradient(90% 120% at 0% 0%,rgba(0,255,178,.1),transparent 65%),var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+@media (min-width:820px){.paybox{grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:30px}}
+.paybox h3{margin:6px 0 0;font-size:clamp(21px,4.6vw,28px);line-height:1.12;letter-spacing:-.015em}
+.paybox p{margin:10px 0 0;color:#c4c4cb;font-size:15px;max-width:52ch}
+.paybox .paylogos{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.paybox .paylogos .chip-pay{padding:10px 16px}
+.paybox .tm{margin-top:14px;color:var(--muted);font-size:12px}
+.paybox .btn{margin-top:18px}
+.paybox-img{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/2;background:#141418}
+.paybox-img img{width:100%;height:100%;object-fit:cover}
+.paybox-img .tag{position:absolute;left:10px;bottom:10px;background:rgba(5,5,5,.78);color:#e4e4ea;font-weight:600}
+@media (max-width:819px){.paybox-img{order:-1;aspect-ratio:16/9}}
 
 @keyframes mPop{from{opacity:0;transform:scale(.85)}}
 
@@ -549,6 +588,7 @@ h1,h2{text-wrap:balance}
         <a class="btn btn--ghost btn--lg m-press" href="#latest">See the proof <svg class="ic"><use href="#i-down"/></svg></a>
       </div>
       <p class="promise m-swap" style="animation-delay:210ms"><svg class="ic"><use href="#i-shield"/></svg>You see the price first. Nothing is charged until we've agreed it with you.</p>
+      <p class="hero-pay m-swap" style="animation-delay:240ms">Pay by Mobile Money <span class="chip-pay"><span class="pl pl--mtn pl--sm" role="img" aria-label="MTN Mobile Money"></span></span><span class="chip-pay"><span class="pl pl--airtel pl--sm" role="img" aria-label="Airtel Money"></span></span></p>
       <p class="fresh m-swap" style="animation-delay:240ms"><span class="pulse" aria-hidden="true"></span>Last added <b><time class="ago" style="display:inline;margin:0;font-size:inherit;color:inherit" datetime="2026-12-04" data-added="2026-12-04" data-bare>4 Dec 2026</time></b><span class="sep">·</span>18 screenshots<span class="sep">·</span>3 services</p>
       </div>
       <div class="hero-fan" aria-hidden="true"><span class="hf lq0" style="--ar:320/692"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-delivered-160.avif 160w, /IMAGES/proof/fast/netflix-delivered-320.avif 320w" sizes="185px"><img src="/IMAGES/proof/fast/netflix-delivered-320.webp" srcset="/IMAGES/proof/fast/netflix-delivered-160.webp 160w, /IMAGES/proof/fast/netflix-delivered-320.webp 320w" sizes="185px" width="320" height="692" alt="" fetchpriority="high" decoding="async"></picture></span><span class="hf lq1" style="--ar:320/686"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/netflix-sale-160.avif 160w, /IMAGES/proof/fast/netflix-sale-320.avif 320w" sizes="187px"><img src="/IMAGES/proof/fast/netflix-sale-320.webp" srcset="/IMAGES/proof/fast/netflix-sale-160.webp 160w, /IMAGES/proof/fast/netflix-sale-320.webp 320w" sizes="187px" width="320" height="686" alt="" decoding="async"></picture></span><span class="hf lq2" style="--ar:320/693"><picture><source type="image/avif" srcset="/IMAGES/proof/fast/ig-order-start-160.avif 160w, /IMAGES/proof/fast/ig-order-start-320.avif 320w" sizes="185px"><img src="/IMAGES/proof/fast/ig-order-start-320.webp" srcset="/IMAGES/proof/fast/ig-order-start-160.webp 160w, /IMAGES/proof/fast/ig-order-start-320.webp 320w" sizes="185px" width="320" height="693" alt="" decoding="async"></picture></span><span class="hf-tag"><span class="pulse"></span>Newest screenshot · <b><time datetime="2026-12-04" data-added="2026-12-04" data-bare>4 Dec 2026</time></b></span></div>
@@ -564,6 +604,34 @@ h1,h2{text-wrap:balance}
         <li><b>2022</b><span>Serving East Africa since</span></li>
         <li><b>30 days</b><span>Refill cover on followers</span></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="m-up">
+        <span class="kicker">How it works</span>
+        <h2 id="how-title">Four steps. <em>Nothing hidden.</em></h2>
+        <p class="sub">This is exactly what happens when you order, and when money moves.</p>
+      </div>
+      <ol class="steps" data-stagger>
+        <li class="m-lift"><span class="step-n">01</span><span class="step-ic"><svg class="ic"><use href="#i-globe"/></svg></span><b>Pick what you need</b><span class="d">Choose a platform and an amount, or a plan. The price shows before you commit to anything.</span></li>
+        <li class="m-lift"><span class="step-n">02</span><span class="step-ic"><svg class="ic"><use href="#i-wa"/></svg></span><b>We confirm it with you</b><span class="d">Your order opens in WhatsApp and a person checks the details with you. Nothing is charged yet.</span></li>
+        <li class="m-lift"><span class="step-n">03</span><span class="step-ic"><svg class="ic"><use href="#i-phone"/></svg></span><b>Pay by Mobile Money</b><span class="d">Followers: half to start. Subscriptions: paid in full. No card needed.</span>
+          <span class="chip-row"><span class="chip-pay"><span class="pl pl--mtn pl--sm" role="img" aria-label="MTN Mobile Money"></span></span><span class="chip-pay"><span class="pl pl--airtel pl--sm" role="img" aria-label="Airtel Money"></span></span></span></li>
+        <li class="m-lift"><span class="step-n">04</span><span class="step-ic"><svg class="ic"><use href="#i-refill"/></svg></span><b>We deliver, then you settle up</b><span class="d">On growth orders the balance is due once the agreed delivery is finished. Followers that drop within 30 days are refilled free.</span></li>
+      </ol>
+      <div class="paybox m-up">
+        <div>
+          <span class="kicker">Pay the way you already do</span>
+          <h3>MTN Mobile Money or Airtel Money</h3>
+          <p>In Uganda you pay to the Mobile Money merchant code shown at checkout. No bank card, and we never ask for a password.</p>
+          <div class="paylogos"><span class="chip-pay"><span class="pl pl--mtn" role="img" aria-label="MTN Mobile Money"></span></span><span class="chip-pay"><span class="pl pl--airtel" role="img" aria-label="Airtel Money"></span></span></div>
+          <a class="btn btn--accent m-press" href="/growth/">Start an order <svg class="ic"><use href="#i-right"/></svg></a>
+          <p class="tm">MTN and Airtel names and logos belong to their owners. We are not affiliated with them.</p>
+        </div>
+        <div class="paybox-img"><img src="/IMAGES/growth-campaign/momo-checkout.webp" width="960" height="640" alt="A hand holding a phone with a tap icon on screen" loading="lazy" decoding="async"><span class="tag">Illustration, not a customer</span></div>
+      </div>
     </div>
   </section>
 
@@ -1150,6 +1218,7 @@ h1,h2{text-wrap:balance}
           <a class="pick-a m-lift" href="/subs/"><span class="svc-ic"><svg class="ic"><use href="#i-play"/></svg></span><span><b>Subscriptions &amp; tools</b><span>Apps, games and gift cards</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
           <a class="pick-a m-lift" href="/business/"><span class="svc-ic"><svg class="ic"><use href="#i-globe"/></svg></span><span><b>Websites &amp; design</b><span>Website packages for your business</span></span><svg class="ic go"><use href="#i-right"/></svg></a>
         </div>
+        <p class="pay-row">Pay by <span class="chip-pay"><span class="pl pl--mtn pl--sm" role="img" aria-label="MTN Mobile Money"></span></span><span class="chip-pay"><span class="pl pl--airtel pl--sm" role="img" aria-label="Airtel Money"></span></span></p>
         <div class="hero-row">
           <a class="btn btn--wa m-press" href="https://wa.me/256762193386?text=Hi%2097%20World%2C%20I%27ve%20seen%20your%20Why%20trust%20us%20page.%20I%27d%20like%20to%20ask%20about%20an%20order." target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> Or chat on WhatsApp</a>
         </div>
