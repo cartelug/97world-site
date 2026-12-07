@@ -1082,6 +1082,13 @@
     };
 
     window.K97Pricing = {
+        // Fixed Uganda quotes for the December 2026 Facebook campaign test.
+        DECEMBER_FACEBOOK_UG: [
+            {quantity: 5000,  usd: 59,  ugx: 250000},
+            {quantity: 10000, usd: 99,  ugx: 425000},
+            {quantity: 15000, usd: 149, ugx: 640000},
+            {quantity: 30000, usd: 199, ugx: 850000}
+        ],
         UGX_PER_USD: UGX_PER_USD,
         UNIT_DESC: UNIT_DESC,
         REGIONS: REGIONS,
